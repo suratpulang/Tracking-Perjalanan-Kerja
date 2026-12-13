@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f59e0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Tracking Perjalanan Kerja</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#dfe3e8;--pri:#f59e0b;--prit:#1a1200;--sel:#fff1cf;--bad:#dc2626;--ok:#15803d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--sel:#3a2c0a;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--sel:#3a2c0a;--bad:#f87171;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+main{flex:1;overflow:auto;padding:16px;max-width:640px;width:100%;margin:0 auto}
+h1{font-size:22px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+label:first-child{margin-top:0}
+input,textarea{width:100%;min-height:52px;font:inherit;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px}
+textarea{min-height:200px;font-size:15px;line-height:1.5}
+button{font:inherit;color:var(--tx);cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button,.chips button{min-height:52px;border:1.5px solid var(--bd);background:var(--bg);border-radius:12px;font-weight:600}
+.seg button.on,.chips button.on,.veh button.on{background:var(--sel);border-color:var(--pri)}
+.veh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.veh button{min-height:78px;border:1.5px solid var(--bd);background:var(--bg);border-radius:12px;font-weight:600;font-size:15px}
+.veh .e{display:block;font-size:30px;line-height:1.1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ghost{width:100%;min-height:44px;margin-top:6px;border:1.5px dashed var(--bd);background:none;border-radius:10px;font-size:15px}
+.big{width:100%;min-height:58px;margin-top:16px;border:0;border-radius:14px;background:var(--pri);color:var(--prit);font-weight:700;font-size:18px}
+.sec{width:100%;min-height:52px;margin-top:8px;border:1.5px solid var(--bd);background:var(--bg);border-radius:12px;font-weight:600}
+.dur{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{min-height:44px;padding:0 14px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sum div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.sum b{display:block;font-size:24px}
+.sum span{font-size:13px;color:var(--mut)}
+.dh{font-size:14px;font-weight:700;color:var(--mut);margin:16px 2px 6px}
+.item{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+.ih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sel)}
+.it{margin-top:6px;font-size:18px}
+.note{color:var(--mut);font-size:15px;margin-top:4px}
+.ic{min-width:44px;min-height:44px;border:1px solid var(--bd);background:var(--bg);border-radius:10px;font-size:18px}
+.danger{color:var(--bad);border-color:var(--bad);font-weight:700;font-size:15px;padding:0 10px}
+.sm{min-height:40px;font-size:15px}
+.mut{color:var(--mut);font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:32px 8px}
+.okt{color:var(--ok);font-weight:600}.badt{color:var(--bad);font-weight:600}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--bd)}
+nav button{border:0;background:none;padding:8px 2px;min-height:62px;font-size:12px;font-weight:600;color:var(--mut)}
+nav button span{display:block;font-size:22px}
+nav button.on{color:var(--tx);box-shadow:inset 0 3px 0 var(--pri)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main id="v"></main>
+<nav>
+<button data-act="tab" data-v="trip"><span>🧭</span>Perjalanan</button>
+<button data-act="tab" data-v="hist"><span>🕘</span>Histori</button>
+<button data-act="tab" data-v="res"><span>📤</span>Resume</button>
+<button data-act="tab" data-v="set"><span>⚙️</span>Pengaturan</button>
+</nav>
+<div id="toast"></div>
+<script src="sync.js"></script>
+<script src="perjalanan.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const V={bus:['🚌','Bus'],mobil:['🚗','Mobil'],motor:['🏍️','Motor']};
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>ymd(new Date());
+const hm=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const fdt=s=>{const a=s.split('-');return a[2]+'/'+a[1]+'/'+a[0]};
+const dname=s=>{const a=s.split('-').map(Number);return DN[new Date(a[0],a[1]-1,a[2]).getDay()]};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const dur=(a,b)=>{if(!a||!b)return null;const x=a.split(':').map(Number),y=b.split(':').map(Number);let d=y[0]*60+y[1]-x[0]*60-x[1];if(d<0)d+=1440;return d};
+const fm=d=>d==null?'-':d>=60?Math.floor(d/60)+' j '+(d%60)+' mnt':d+' mnt';
+const avg=l=>{const d=l.map(t=>dur(t.t1,t.t2)).filter(x=>x!=null);return d.length?Math.round(d.reduce((a,b)=>a+b,0)/d.length):null};
+
+let S={trips:[],cfg:{wa:'',veh:'motor',sep:';'}};
+let f={},editId=null,tab='trip',filt='all',range='7',confirmDel=null,wipeAsk=false;
+const LS='tracker-perjalanan-v1';
+const store=(()=>{try{localStorage.setItem('pk-t','1');return localStorage}catch(e){return null}})();
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.trips=j.trips||[];S.cfg=Object.assign(S.cfg,j.cfg)}}catch(e){}
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+function resetForm(){f={cat:new Date().getHours()<12?'berangkat':'pulang',date:today(),veh:S.cfg.veh||'motor',t0:'',t1:'',t2:'',note:'',which:'t1',op:S.cfg.op||'',opx:''}}
+resetForm();
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+
+// ---- Sinkron lewat Google Sheets keluarga (kelompok "trips"), sama dengan Dasbor Mobil di head unit ----
+// Catatan disimpan di HP dulu, lalu dikirim saat ada sinyal. Pengaturan (nomor WA, pemisah CSV) tetap di HP ini.
+let SY=null,syCfg=null,lastErr=null;
+function loadSyCfg(){try{const c=JSON.parse(localStorage.getItem('pk-sync')||'null');return c&&Perjalanan.validUrl(c.url)&&Perjalanan.validKode(c.kode)?c:null}catch(e){return null}}
+function startSync(c){
+  syCfg=c;SY=c?Sync.create({url:c.url,kode:c.kode,storage:store,key:'pk'}):null;
+  if(SY&&SY.list('trips').length)S.trips=SY.list('trips');
+}
+function afterSync(r){
+  if(!SY)return;
+  lastErr=r&&!r.ok?r.error:null;
+  S.trips=SY.list('trips');lsSave();
+  const ae=document.activeElement;
+  if(!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')))render();
+}
+// Kali pertama tersambung: perjalanan yang hanya ada di HP ini ikut dikirim.
+function uploadLocalOnce(){
+  if(!SY||localStorage.getItem('pk-uploaded-'+syCfg.kode))return;
+  const have=new Set(SY.list('trips').map(t=>t.id));
+  let n=0;JSON.parse(localStorage.getItem(LS)||'{"trips":[]}').trips.forEach(t=>{if(t&&t.id&&!have.has(t.id)){SY.put('trips',t.id,t);n++}});
+  try{localStorage.setItem('pk-uploaded-'+syCfg.kode,'1')}catch(e){}
+  if(n)toast(n+' perjalanan dari HP ini dikirim');
+}
+function pull(){if(!SY)return;SY.pull().then(r=>{if(r.ok){uploadLocalOnce();if(SY.pending())return SY.flush()}return r}).then(afterSync)}
+function connect(c,msg){
+  try{localStorage.setItem('pk-sync',JSON.stringify(c))}catch(e){}
+  startSync(c);render();toast(msg||'Menyambung ke Google Sheets…');pull();
+}
+
+function persistCfg(){lsSave()}
+function persistTrip(t){const i=S.trips.findIndex(x=>x.id===t.id);if(i>=0)S.trips[i]=t;else S.trips.push(t);lsSave();if(SY)SY.put('trips',t.id,t).then(afterSync)}
+function delTrip(id){S.trips=S.trips.filter(x=>x.id!==id);lsSave();if(SY)SY.put('trips',id,null).then(afterSync);confirmDel=null;render();toast('Data dihapus')}
+function wipeAll(){const ids=S.trips.map(t=>t.id);S.trips=[];lsSave();if(SY)ids.forEach(id=>SY.put('trips',id,null).then(afterSync));wipeAsk=false;render();toast('Semua data dihapus')}
+
+function save(){
+  const note=(f.note||'').trim(),wasEdit=!!editId;let msg='Perjalanan disimpan',next='t1';
+  const opn=f.veh==='bus'?(f.op==='Lainnya'?((f.opx||'').trim()||'Lainnya'):f.op):'';
+  if(wasEdit){
+    if(!f.t1&&!f.t0){toast('Isi jam bus datang atau naik dulu');return}
+    persistTrip({id:editId,cat:f.cat,date:f.date,veh:f.veh,op:opn,t0:f.veh==='bus'?(f.t0||''):'',t1:f.t1,t2:f.t2||'',note});msg='Perubahan disimpan';
+  }else if(f.which==='t0'){
+    if(!f.t0){toast('Isi jam bus datang dulu');return}
+    persistTrip({id:'t'+Date.now(),cat:f.cat,date:f.date,veh:f.veh,op:opn,t0:f.t0,t1:'',t2:'',note});msg='Jam bus datang dicatat';next='t1';
+  }else if(f.which==='t1'){
+    if(!f.t1){toast('Isi jam naik dulu');return}
+    const w=sorted(S.trips).find(t=>t.t0&&!t.t1&&t.date===f.date&&t.cat===f.cat);
+    if(w)persistTrip(Object.assign({},w,{t1:f.t1,veh:f.veh,op:opn,note:note||w.note}));
+    else persistTrip({id:'t'+Date.now(),cat:f.cat,date:f.date,veh:f.veh,op:opn,t0:'',t1:f.t1,t2:'',note});
+    msg='Jam naik dicatat';next='t2';
+  }else{
+    if(!f.t2){toast('Isi jam sampai dulu');return}
+    const o=sorted(S.trips).find(t=>t.t1&&!t.t2&&t.date===f.date&&t.cat===f.cat);
+    if(!o){toast('Belum ada jam naik untuk perjalanan ini');return}
+    persistTrip(Object.assign({},o,{t2:f.t2,note:note||o.note}));msg='Jam sampai dicatat';
+  }
+  S.cfg.veh=f.veh;S.cfg.op=f.op;persistCfg();
+  editId=null;resetForm();f.which=next;
+  if(wasEdit)tab='hist';
+  render();toast(msg);
+}
+
+const sorted=(l,asc)=>l.slice().sort((a,b)=>{const k=x=>x.date+(x.t1||x.t0||'');const r=k(a).localeCompare(k(b));return asc?r:-r});
+function inRange(t){
+  if(range==='all')return true;
+  if(range==='month')return t.date.slice(0,7)===today().slice(0,7);
+  const n=new Date(),k=range==='7'?6:29;
+  return t.date>=ymd(new Date(n.getFullYear(),n.getMonth(),n.getDate()-k));
+}
+
+const OPS=['Indonesia','Sinar Mandiri','Jaya Utama','Lainnya'];
+const TS=()=>f.veh==='bus'?[['t0','🚌 Bus datang'],['t1','🚏 Naik'],['t2','🏁 Sampai']]:[['t1','🚏 Naik'],['t2','🏁 Sampai']];
+function opBlock(){
+  if(f.veh!=='bus')return '';
+  return '<label>Perusahaan bus</label><div class="chips" style="margin:0">'
+  +OPS.map(x=>'<button data-act="op" data-v="'+x+'" class="'+(f.op===x?'on':'')+'">'+x+'</button>').join('')+'</div>'
+  +(f.op==='Lainnya'?'<input id="fox" style="margin-top:8px" placeholder="Nama perusahaan bus" value="'+esc(f.opx)+'">':'');
+}
+function vTrip(){
+  if(f.veh!=='bus'&&f.which==='t0')f.which='t1';const d=dur(f.t1,f.t2);
+  return '<h1>'+(editId?'Edit perjalanan':'Perjalanan')+'</h1><div class="card">'
+  +'<label>Kategori</label><div class="seg">'
+  +['berangkat','pulang'].map(c=>'<button data-act="cat" data-v="'+c+'" class="'+(f.cat===c?'on':'')+'">'+(c==='berangkat'?'🌅 Berangkat':'🌇 Pulang')+'</button>').join('')+'</div>'
+  +'<label>Tanggal</label><input type="date" id="fd" value="'+f.date+'">'
+  +'<label>Kendaraan</label><div class="veh">'
+  +Object.keys(V).map(k=>'<button data-act="veh" data-v="'+k+'" class="'+(f.veh===k?'on':'')+'"><span class="e">'+V[k][0]+'</span>'+V[k][1]+'</button>').join('')+'</div>'
+  +opBlock()+'<label>Catat waktu</label><div class="seg" style="grid-template-columns:repeat('+TS().length+',1fr)">'
+  +TS().map(x=>'<button data-act="which" data-v="'+x[0]+'" class="'+(f.which===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
+  +'<div class="row2" style="margin-top:10px"><input type="time" id="ft" value="'+f[f.which]+'"><button class="sec" style="margin:0" data-act="now">⏱ Sekarang</button></div>'
+  +'<div class="dur">'+(f.veh==='bus'?'Bus '+(f.t0||'-')+' · ':'')+(f.t1?'Naik '+f.t1:'Naik -')+' · '+(f.t2?'Sampai '+f.t2:'Sampai -')+(d==null?'':' · <b>'+fm(d)+'</b>')+'</div>'
+  +'<label>Catatan (opsional)</label><input id="fn" placeholder="mis. macet, hujan, telat" value="'+esc(f.note)+'">'
+  +'<button class="big" data-act="save">'+(editId?'Simpan perubahan':'Simpan perjalanan')+'</button>'
+  +(editId?'<button class="sec" data-act="cancel">Batal</button>':'')
+  +'</div><p class="mut">Alur: (Bus datang →) Naik → Sampai. Pilih tombolnya, ketuk Sekarang, lalu Simpan di tiap langkah.</p>';
+}
+
+function vHist(){
+  let l=sorted(S.trips);
+  const all=l;
+  if(filt!=='all')l=l.filter(t=>t.cat===filt);
+  const a=avg(l),w=l.map(t=>dur(t.t0,t.t1)).filter(x=>x!=null);
+  let o='<h1>Histori</h1><div class="chips">'
+  +[['all','Semua'],['berangkat','Berangkat'],['pulang','Pulang']].map(x=>'<button data-act="filt" data-v="'+x[0]+'" class="'+(filt===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
+  +'<div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><b>'+l.length+'</b><span>Perjalanan</span></div><div><b>'+(a==null?'-':fm(a))+'</b><span>Rata-rata durasi</span></div>'+(w.length?'<div><b>'+fm(Math.round(w.reduce((x,y)=>x+y,0)/w.length))+'</b><span>Rata-rata tunggu bus</span></div>':'')+'</div>';
+  if(!all.length)return o+'<div class="empty">Belum ada perjalanan.<br>Catat dulu di tab Perjalanan.</div>';
+  if(!l.length)return o+'<div class="empty">Tidak ada data untuk filter ini.</div>';
+  let last='';
+  const q=SY?SY.queued('trips'):[];
+  l.forEach(t=>{
+    if(t.date!==last){last=t.date;o+='<div class="dh">'+dname(t.date)+', '+fdt(t.date)+'</div>'}
+    const v=V[t.veh]||['🚦',t.veh];
+    o+='<div class="item"><div class="ih"><span class="badge">'+(t.cat==='berangkat'?'🌅 Berangkat':'🌇 Pulang')+'</span><span>'+v[0]+' '+esc(v[1])+(t.op?' · '+esc(t.op):'')+'</span><span class="sp"></span>'
+    +(confirmDel===t.id
+      ?'<button class="ic danger" data-act="del2" data-id="'+t.id+'">Yakin hapus</button><button class="ic" data-act="nodel">✖</button>'
+      :'<button class="ic" aria-label="Edit" data-act="edit" data-id="'+t.id+'">✏️</button><button class="ic" aria-label="Hapus" data-act="del" data-id="'+t.id+'">🗑️</button>')
+    +'</div>'+(t.t0?'<div class="note">🚌 Bus datang '+esc(t.t0)+(t.t1?' · tunggu '+fm(dur(t.t0,t.t1)):'')+'</div>':'')+(t.t1?'<div class="it">'+esc(t.t1)+' → '+(t.t2?esc(t.t2)+' &nbsp;<b>'+fm(dur(t.t1,t.t2))+'</b>':'<span class="mut">belum sampai</span>')+'</div>':'<div class="it"><span class="mut">belum naik</span></div>')
+    +(t.t2||!t.t1?'':'<button class="ghost sm" data-act="arrive" data-id="'+t.id+'">Sampai sekarang</button>')
+    +(t.note?'<div class="note">'+esc(t.note)+'</div>':'')
+    +(q.includes(t.id)?'<div class="note">⏳ belum terkirim</div>':'')+'</div>';
+  });
+  return o;
+}
+
+function buildText(){
+  const l=sorted(S.trips.filter(inRange),true);
+  if(!l.length)return 'Belum ada data perjalanan pada periode ini.';
+  let o='*Rekap Perjalanan Kerja*\nPeriode: '+fdt(l[0].date)+' s/d '+fdt(l[l.length-1].date)+'\n',last='';
+  l.forEach(t=>{
+    if(t.date!==last){last=t.date;o+='\n*'+dname(t.date)+', '+fdt(t.date)+'*\n'}
+    o+='- '+cap(t.cat)+' ('+(V[t.veh]?V[t.veh][1]:t.veh)+(t.op?' '+t.op:'')+') '+(t.t0?'bus datang '+t.t0+', ':'')+(t.t1?'naik '+t.t1:'belum naik')+(t.t2?' - sampai '+t.t2+' ('+fm(dur(t.t1,t.t2))+')':(t.t1?' - belum sampai':''))+(t.note?' | '+t.note:'')+'\n';
+  });
+  o+='\nTotal: '+l.length+' perjalanan';
+  const a=avg(l);if(a!=null)o+='\nRata-rata durasi: '+fm(a);
+  return o;
+}
+
+function vRes(){
+  return '<h1>Resume</h1><div class="chips">'
+  +[['7','7 hari'],['30','30 hari'],['month','Bulan ini'],['all','Semua']].map(x=>'<button data-act="range" data-v="'+x[0]+'" class="'+(range===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
+  +'<div class="card"><label>Pratinjau draft</label><textarea id="rp" readonly>'+esc(buildText())+'</textarea>'
+  +'<button class="big" data-act="copy" style="margin-top:12px">📋 Salin draft</button></div>'
+  +'<div class="card"><label>Nomor WhatsApp tujuan</label><input type="tel" inputmode="tel" id="wa" placeholder="08xxxxxxxxxx" value="'+esc(S.cfg.wa)+'">'
+  +'<button class="big" data-act="wa" style="margin-top:12px">💬 Kirim lewat WhatsApp</button></div>';
+}
+
+function syncStatus(){
+  if(!SY)return '<div>📱 Tersimpan di HP ini saja</div><div class="mut" style="margin-top:4px">Sambungkan ke Google Sheets supaya sama dengan head unit mobil.</div>';
+  const st=SY.status,n=SY.pending();
+  return (st.ok&&!lastErr?'<div class="okt">✅ Tersinkron lewat Google Sheets</div>':'<div class="badt">⚠️ '+esc(lastErr||st.error||'Belum tersambung')+'</div>')
+    +'<div class="mut" style="margin-top:4px">'+(n?n+' perubahan belum terkirim · ':'')+(st.at?'Diperbarui '+new Date(st.at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'Belum pernah diperbarui')+'</div>';
+}
+function vSet(){
+  return '<h1>Pengaturan</h1>'
+  +'<div class="card"><label>Sinkron Google Sheets</label>'+syncStatus()
+  +'<label>Alamat skrip (berakhiran /exec)</label><input id="syu" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(syCfg?syCfg.url:'')+'">'
+  +'<label>Kode keluarga</label><input id="syk" autocomplete="off" value="'+esc(syCfg?syCfg.kode:'')+'">'
+  +'<button class="big" data-act="syc">🔗 Sambungkan</button>'
+  +(SY?'<button class="sec" data-act="sypull">🔄 Ambil data sekarang</button>':'')+'</div>'
+  +'<div class="card"><label>Unduh data (CSV)</label>'
+  +'<div class="mut" style="margin-bottom:8px">'+S.trips.length+' perjalanan tercatat. Pemisah kolom:</div>'
+  +'<div class="seg">'+[[';','Titik koma (Excel Indonesia)'],[',','Koma']].map(x=>'<button data-act="sep" data-v="'+x[0]+'" class="'+(S.cfg.sep===x[0]?'on':'')+'" style="font-size:14px">'+x[1]+'</button>').join('')+'</div>'
+  +'<button class="big" data-act="csv">⬇️ Unduh CSV</button></div>'
+  +'<div class="card"><label>Hapus semua data</label>'
+  +(wipeAsk?'<div class="mut" style="margin-bottom:8px">Semua perjalanan akan dihapus permanen'+(SY?', juga di head unit':'')+'. Unduh CSV dulu bila perlu.</div><div class="seg"><button class="sec danger" style="margin:0" data-act="wipe">Ya, hapus semua</button><button class="sec" style="margin:0" data-act="nowipe">Batal</button></div>'
+   :'<button class="sec danger" style="margin:0" data-act="wipe">🗑️ Hapus semua data</button>')+'</div>';
+}
+
+function render(){
+  $('#v').innerHTML=tab==='trip'?vTrip():tab==='hist'?vHist():tab==='res'?vRes():vSet();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+}
+
+async function copyText(s,msg){
+  try{await navigator.clipboard.writeText(s);toast(msg);return}catch(e){}
+  try{const r=document.createElement('textarea');r.value=s;r.style.cssText='position:fixed;opacity:0';document.body.appendChild(r);r.select();const ok=document.execCommand('copy');r.remove();if(ok){toast(msg);return}}catch(e){}
+  toast('Gagal menyalin, salin manual dari pratinjau');
+}
+function sendWA(){
+  let n=(S.cfg.wa||'').replace(/\D/g,'');
+  if(!n){toast('Isi nomor WhatsApp dulu');return}
+  if(n.startsWith('0'))n='62'+n.slice(1);
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(buildText()),'_blank');
+}
+function dlCsv(){
+  const csv=Perjalanan.csvText(S.trips,S.cfg.sep||';');
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='perjalanan_'+today()+'.csv';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast('CSV diunduh');
+  }catch(e){copyText(csv,'Unduhan tidak tersedia, isi CSV disalin')}
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
+  if(a==='tab'){tab=v;confirmDel=null;wipeAsk=false;render()}
+  else if(a==='cat'){f.cat=v;render()}
+  else if(a==='veh'){f.veh=v;render()}
+  else if(a==='now'){f[f.which]=hm();render()}
+  else if(a==='which'){f.which=v;render()}
+  else if(a==='op'){f.op=f.op===v?'':v;render()}
+  else if(a==='save')save();
+  else if(a==='cancel'){editId=null;resetForm();render()}
+  else if(a==='filt'){filt=v;render()}
+  else if(a==='edit'){const t=S.trips.find(x=>x.id===id);if(t){const k=OPS.includes(t.op);f={cat:t.cat,date:t.date,veh:t.veh,t0:t.t0||'',t1:t.t1,t2:t.t2,note:t.note,which:'t1',op:t.op?(k?t.op:'Lainnya'):'',opx:t.op&&!k?t.op:''};editId=id;tab='trip';render()}}
+  else if(a==='del'){confirmDel=id;render()}
+  else if(a==='nodel'){confirmDel=null;render()}
+  else if(a==='del2')delTrip(id);
+  else if(a==='arrive'){const t=S.trips.find(x=>x.id===id);if(t){persistTrip(Object.assign({},t,{t2:hm()}));render();toast('Jam sampai dicatat')}}
+  else if(a==='range'){range=v;render()}
+  else if(a==='copy')copyText(buildText(),'Draft disalin');
+  else if(a==='wa')sendWA();
+  else if(a==='sep'){S.cfg.sep=v;persistCfg();render()}
+  else if(a==='csv')dlCsv();
+  else if(a==='wipe'){if(wipeAsk)wipeAll();else{wipeAsk=true;render()}}
+  else if(a==='nowipe'){wipeAsk=false;render()}
+  else if(a==='syc'){
+    const u=($('#syu').value||'').trim(),k=($('#syk').value||'').trim();
+    if(!Perjalanan.validUrl(u)){toast('Alamat skrip harus https://script.google.com/…/exec');return}
+    if(!Perjalanan.validKode(k)){toast('Kode keluarga 12–64 huruf/angka');return}
+    connect({url:u,kode:k});
+  }
+  else if(a==='sypull'){pull();toast('Mengambil data…')}
+});
+document.addEventListener('change',e=>{
+  const i=e.target.id,v=e.target.value;
+  if(i==='fd'){f.date=v||today();render()}
+  else if(i==='ft'){f[f.which]=v;render()}
+  else if(i==='wa'){S.cfg.wa=v;persistCfg()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='fn')f.note=e.target.value;if(e.target.id==='fox')f.opx=e.target.value});
+
+// Tautan undangan: #sync=<alamat>~<kode> langsung menyambung, lalu dihapus dari alamat.
+(function(){
+  const inv=Perjalanan.parseInvite(location.hash);
+  if(location.hash.indexOf('sync=')>=0)history.replaceState(null,'',location.pathname+location.search);
+  startSync(window.PK_TEST_SYNC||inv||loadSyCfg()); // PK_TEST_SYNC hanya diisi server uji lokal
+  render();
+  if(inv)connect(inv,'Tersambung lewat tautan undangan');else pull();
+})();
+setInterval(()=>{if(document.visibilityState!=='hidden')pull()},6000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')pull()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
