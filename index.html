@@ -125,29 +125,36 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 let SY=null,syCfg=null,lastErr=null;
 function loadSyCfg(){try{const c=JSON.parse(localStorage.getItem('pk-sync')||'null');return c&&Perjalanan.validUrl(c.url)&&Perjalanan.validKode(c.kode)?c:null}catch(e){return null}}
 function startSync(c){
-  syCfg=c;SY=c?Sync.create({url:c.url,kode:c.kode,storage:store,key:'pk'}):null;
-  if(SY&&SY.list('trips').length)S.trips=SY.list('trips');
-  if(SY&&SY.list('pk_bbm').length)S.fuel=SY.list('pk_bbm');
-  pullPrices();
+  const K=c?Perjalanan.syncKey(c.url,c.kode):null;
+  // Versi sebelumnya menyimpan antrean/data di kunci "pk": pindahkan sekali supaya catatan yang belum terkirim tidak hilang.
+  if(c&&store&&!store.getItem(K+'-at')&&store.getItem('pk-tree')){
+    ['at','queue','since','tree'].forEach(x=>{const v=store.getItem('pk-'+x);if(v!=null)store.setItem(K+'-'+x,v)});
+    if(store.getItem('pk-uploaded-'+c.kode))store.setItem(K+'-uploaded','1');
+  }
+  syCfg=c;SY=c?Sync.create({url:c.url,kode:c.kode,storage:store,key:K}):null;
+  if(SY&&SY.status.at)fromSheet();
 }
 // Harga bahan bakar ikut disinkron (satu catatan "harga"), supaya sama di semua HP.
 function pullPrices(){if(!SY)return;const h=SY.list('pk_harga')[0];if(h&&h.prices&&!SY.queued('pk_harga').length)S.cfg.prices=h.prices}
+function fromSheet(){S.trips=Perjalanan.cleanTrips(SY.list('trips'));S.fuel=Perjalanan.cleanFuel(SY.list('pk_bbm'));pullPrices()}
 function afterSync(r){
   if(!SY)return;
   lastErr=r&&!r.ok?r.error:null;
-  S.trips=SY.list('trips');S.fuel=SY.list('pk_bbm');pullPrices();lsSave();
+  // Selama belum pernah berhasil mengambil dari sheet ini, catatan di HP tidak ditimpa (bisa kode salah / tanpa sinyal).
+  if(SY.status.at){fromSheet();lsSave()}
   const ae=document.activeElement;
   if(!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')))render();
 }
 // Kali pertama tersambung: perjalanan yang hanya ada di HP ini ikut dikirim.
 function uploadLocalOnce(){
-  if(!SY||localStorage.getItem('pk-uploaded-'+syCfg.kode))return;
+  const fk=Perjalanan.syncKey(syCfg.url,syCfg.kode)+'-uploaded';
+  if(!SY||localStorage.getItem(fk))return;
   const have=new Set(SY.list('trips').map(t=>t.id));
   let n=0;const loc=JSON.parse(localStorage.getItem(LS)||'{"trips":[]}');
   loc.trips.forEach(t=>{if(t&&t.id&&!have.has(t.id)){SY.put('trips',t.id,t);n++}});
   const haveF=new Set(SY.list('pk_bbm').map(h=>h.id));
   (loc.fuel||[]).forEach(h=>{if(h&&h.id&&!haveF.has(h.id)){SY.put('pk_bbm',h.id,h);n++}});
-  try{localStorage.setItem('pk-uploaded-'+syCfg.kode,'1')}catch(e){}
+  try{localStorage.setItem(fk,'1')}catch(e){}
   if(n)toast(n+' catatan dari HP ini dikirim');
 }
 function pull(){if(!SY)return;SY.pull().then(r=>{if(r.ok){uploadLocalOnce();if(SY.pending())return SY.flush()}return r}).then(afterSync)}
@@ -245,13 +252,13 @@ function vTrip(){
   return '<h1>'+(editId?'Edit perjalanan':'Perjalanan')+'</h1><div class="card">'
   +'<label>Kategori</label><div class="seg">'
   +['berangkat','pulang'].map(c=>'<button data-act="cat" data-v="'+c+'" class="'+(f.cat===c?'on':'')+'">'+(c==='berangkat'?'🌅 Berangkat':'🌇 Pulang')+'</button>').join('')+'</div>'
-  +'<label>Tanggal</label><input type="date" id="fd" value="'+f.date+'">'
+  +'<label>Tanggal</label><input type="date" id="fd" value="'+esc(f.date)+'">'
   +'<label>Kendaraan</label><div class="veh">'
   +Object.keys(V).map(k=>'<button data-act="veh" data-v="'+k+'" class="'+(f.veh===k?'on':'')+'"><span class="e">'+V[k][0]+'</span>'+V[k][1]+'</button>').join('')+'</div>'
   +opBlock()+'<label>Catat waktu</label><div class="seg" style="grid-template-columns:repeat('+TS().length+',1fr)">'
   +TS().map(x=>'<button data-act="which" data-v="'+x[0]+'" class="'+(f.which===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
-  +'<div class="row2" style="margin-top:10px"><input type="time" id="ft" value="'+f[f.which]+'"><button class="sec" style="margin:0" data-act="now">⏱ Sekarang</button></div>'
-  +'<div class="dur">'+(f.veh==='bus'?'Bus '+(f.t0||'-')+' · ':'')+(f.t1?'Naik '+f.t1:'Naik -')+' · '+(f.t2?'Sampai '+f.t2:'Sampai -')+(d==null?'':' · <b>'+fm(d)+'</b>')+'</div>'
+  +'<div class="row2" style="margin-top:10px"><input type="time" id="ft" value="'+esc(f[f.which])+'"><button class="sec" style="margin:0" data-act="now">⏱ Sekarang</button></div>'
+  +'<div class="dur">'+(f.veh==='bus'?'Bus '+esc(f.t0||'-')+' · ':'')+(f.t1?'Naik '+esc(f.t1):'Naik -')+' · '+(f.t2?'Sampai '+esc(f.t2):'Sampai -')+(d==null?'':' · <b>'+fm(d)+'</b>')+'</div>'
   +'<label>Catatan (opsional)</label><input id="fn" placeholder="mis. macet, hujan, telat" value="'+esc(f.note)+'">'
   +'<button class="big" data-act="save">'+(editId?'Simpan perubahan':'Simpan perjalanan')+'</button>'
   +(editId?'<button class="sec" data-act="cancel">Batal</button>':'')
@@ -271,18 +278,18 @@ function vHist(){
   const q=SY?SY.queued('trips').concat(SY.queued('pk_bbm')):[];
   it.forEach(x=>{
     const dd=x.key.slice(0,10),id=x.d.id;
-    if(dd!==last){last=dd;o+='<div class="dh">'+dname(dd)+', '+fdt(dd)+'</div>'}
-    const acts=confirmDel===id?'<button class="ic danger" data-act="del2" data-id="'+id+'">Yakin hapus</button><button class="ic" data-act="nodel">✖</button>':'<button class="ic" aria-label="Edit" data-act="'+(x.k==='t'?'edit':'editb')+'" data-id="'+id+'">✏️</button><button class="ic" aria-label="Hapus" data-act="del" data-id="'+id+'">🗑️</button>';
+    if(dd!==last){last=dd;o+='<div class="dh">'+esc(dname(dd))+', '+esc(fdt(dd))+'</div>'}
+    const acts=confirmDel===id?'<button class="ic danger" data-act="del2" data-id="'+esc(id)+'">Yakin hapus</button><button class="ic" data-act="nodel">✖</button>':'<button class="ic" aria-label="Edit" data-act="'+(x.k==='t'?'edit':'editb')+'" data-id="'+esc(id)+'">✏️</button><button class="ic" aria-label="Hapus" data-act="del" data-id="'+esc(id)+'">🗑️</button>';
     if(x.k==='t'){const t=x.d,v=V[t.veh]||['🚦',t.veh];
       o+='<div class="item"><div class="ih"><span class="badge">'+(t.cat==='berangkat'?'🌅 Berangkat':'🌇 Pulang')+'</span><span>'+v[0]+' '+esc(v[1])+(t.op?' · '+esc(t.op):'')+'</span><span class="sp"></span>'+acts+'</div>'
       +(t.t0?'<div class="note">🚌 Bus datang '+esc(t.t0)+(t.t1?' · tunggu '+fm(dur(t.t0,t.t1)):'')+'</div>':'')+(t.t1?'<div class="it">'+esc(t.t1)+' → '+(t.t2?esc(t.t2)+' &nbsp;<b>'+fm(dur(t.t1,t.t2))+'</b>':'<span class="mut">belum sampai</span>')+'</div>':'<div class="it"><span class="mut">belum naik</span></div>')
-      +(t.t2||!t.t1?'':'<button class="ghost sm" data-act="arrive" data-id="'+t.id+'">Sampai sekarang</button>')
+      +(t.t2||!t.t1?'':'<button class="ghost sm" data-act="arrive" data-id="'+esc(t.id)+'">Sampai sekarang</button>')
       +(t.note?'<div class="note">'+esc(t.note)+'</div>':'')
       +(q.includes(t.id)?'<div class="note">⏳ belum terkirim</div>':'')+'</div>';
     }else{const h=x.d;
       o+='<div class="item"><div class="ih"><span class="badge w">⛽ BBM</span><span>'+esc(h.f)+' · '+n1(h.l)+' L</span><span class="sp"></span>'+acts+'</div>'
       +'<div class="it" style="display:flex;justify-content:space-between"><span>Rp '+nf(h.c)+'</span><span class="'+(h.e?'okt':'mut')+'" style="font-size:16px">'+(h.e?n1(h.e)+' km/L':'isi pertama')+'</span></div>'
-      +'<div class="note">'+h.dt.slice(11)+' · '+nf(h.km)+' km'+(h.j?' · +'+nf(h.j)+' km':'')+' · Rp '+nf(h.p)+'/L</div>'
+      +'<div class="note">'+esc(h.dt.slice(11))+' · '+nf(h.km)+' km'+(h.j?' · +'+nf(h.j)+' km':'')+' · Rp '+nf(h.p)+'/L</div>'
       +(q.includes(h.id)?'<div class="note">⏳ belum terkirim</div>':'')+'</div>';}
   });
   return o;
@@ -434,9 +441,11 @@ document.addEventListener('input',e=>{if(e.target.id==='fn')f.note=e.target.valu
 (function(){
   const inv=Perjalanan.parseInvite(location.hash);
   if(location.hash.indexOf('sync=')>=0)history.replaceState(null,'',location.pathname+location.search);
-  startSync(window.PK_TEST_SYNC||inv||loadSyCfg()); // PK_TEST_SYNC hanya diisi server uji lokal
+  startSync(window.PK_TEST_SYNC||loadSyCfg()); // PK_TEST_SYNC hanya diisi server uji lokal
   render();
-  if(inv)connect(inv,'Tersambung lewat tautan undangan');else pull();
+  const cur=loadSyCfg(),same=inv&&cur&&cur.url===inv.url&&cur.kode===inv.kode;
+  if(inv&&!same&&!confirm('Sambungkan HP ini ke Google Sheets dari tautan undangan?'+(cur?'\n\nSambungan lama akan diganti.':'')+(S.trips.length?'\n\n'+S.trips.length+' perjalanan di HP ini akan ikut dikirim ke sheet tersebut.':'')+'\n\nLanjutkan hanya bila tautan ini dari keluarga sendiri.')){startSync(cur);render();pull()}
+  else if(inv&&!same)connect(inv,'Tersambung lewat tautan undangan');else pull();
 })();
 setInterval(()=>{if(document.visibilityState!=='hidden')pull()},6000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')pull()});

@@ -1,5 +1,5 @@
 /* Supaya bisa dibuka tanpa sinyal: file halaman disimpan, selalu coba yang terbaru dulu. Data ke Sheets tidak disimpan di sini. */
-const CACHE = 'pk-v2';
+const CACHE = 'pk-v3';
 const FILES = ['./', 'index.html', 'sync.js', 'perjalanan.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });

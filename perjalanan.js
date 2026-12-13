@@ -57,5 +57,27 @@
     return '﻿' + rows.map(r => r.map(q).join(sep)).join('\r\n');
   }
 
-  return { parseInvite, validUrl, validKode, csvText, dur, fuelCalc, fuelStats, csvFuel };
+  // Kunci penyimpanan Sync per alamat+kode: pindah ke sheet lain tidak membawa antrean/data sheet lama.
+  function syncKey(url, kode) {
+    let h = 5381; const s = url + '~' + kode;
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return 'pk-' + h.toString(36);
+  }
+
+  // Data dari sheet bersama dibersihkan dulu: hanya kolom yang dikenal, semuanya teks, tanggal harus yyyy-mm-dd.
+  const KOLOM = ['id', 'cat', 'date', 'veh', 'op', 't0', 't1', 't2', 'note'];
+  function cleanTrips(list) {
+    return (list || []).filter(t => t && typeof t.id === 'string' && t.id && /^\d{4}-\d{2}-\d{2}$/.test(t.date))
+      .map(t => { const o = {}; KOLOM.forEach(k => { o[k] = t[k] == null ? '' : String(t[k]); }); return o; });
+  }
+
+
+  // Isi BBM dari sheet bersama: hanya kolom yang dikenal, angka harus angka, waktu harus yyyy-mm-ddThh:mm.
+  function cleanFuel(list) {
+    const num = v => { const n = +v; return isFinite(n) && n >= 0 ? n : 0; };
+    return (list || []).filter(h => h && typeof h.id === 'string' && h.id && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(h.dt) && num(h.km) > 0 && num(h.c) > 0)
+      .map(h => ({ id: h.id, dt: h.dt, f: String(h.f == null ? '' : h.f), c: num(h.c), p: num(h.p), l: num(h.l), km: num(h.km) }));
+  }
+
+  return { parseInvite, validUrl, validKode, csvText, dur, fuelCalc, fuelStats, csvFuel, syncKey, cleanTrips, cleanFuel };
 });

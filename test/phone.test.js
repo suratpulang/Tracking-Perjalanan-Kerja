@@ -82,3 +82,30 @@ test('csvFuel: kolom, urutan naik, desimal koma bila pemisah titik koma', () => 
   assert.equal(lines[3].split(';')[8], '"11,67"');
   assert.equal(P.csvFuel(list, ',').split('\r\n')[3].split(',')[8], '"11.67"');
 });
+
+test('syncKey: beda alamat/kode → beda kunci penyimpanan, sama → sama', () => {
+  const a = P.syncKey(URL1, 'kodeuji123456'), b = P.syncKey(URL1, 'kodelain12345');
+  assert.match(a, /^pk-[a-z0-9]+$/);
+  assert.notEqual(a, b);
+  assert.equal(a, P.syncKey(URL1, 'kodeuji123456'));
+  assert.notEqual(a, P.syncKey(URL1.replace('uji', 'ujx'), 'kodeuji123456'));
+});
+
+test('cleanTrips: buang baris rusak, semua kolom jadi teks', () => {
+  const l = P.cleanTrips([
+    { id: 'a', cat: 'pulang', date: '2026-12-12', veh: 'mobil', t1: '16:00', t2: '17:00', note: 'ok', x: 1 },
+    { id: 'b', date: 'bukan-tanggal' }, null, { date: '2026-12-12' }, { id: 7, date: '2026-12-12' },
+  ]);
+  assert.deepEqual(l.map(t => t.id), ['a']);
+  assert.deepEqual(l[0], { id: 'a', cat: 'pulang', date: '2026-12-12', veh: 'mobil', op: '', t0: '', t1: '16:00', t2: '17:00', note: 'ok' });
+});
+
+test('cleanFuel: buang baris rusak, angka jadi angka', () => {
+  const l = P.cleanFuel([
+    { id: 'b1', dt: '2026-12-01T07:40', f: 'Pertalite', c: '100000', p: 10000, l: 10, km: '44000', x: '<b>' },
+    { id: 'b2', dt: '2026-12-01', f: 'Pertalite', c: 1, p: 1, l: 1, km: 1 }, null,
+    { id: 'b3', dt: '2026-12-01T07:40', f: 'Pertalite', c: 'abc', p: 1, l: 1, km: 1 },
+    { id: 4, dt: '2026-12-01T07:40', f: 'x', c: 1, p: 1, l: 1, km: 1 },
+  ]);
+  assert.deepEqual(l, [{ id: 'b1', dt: '2026-12-01T07:40', f: 'Pertalite', c: 100000, p: 10000, l: 10, km: 44000 }]);
+});
