@@ -9,9 +9,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Tracking Perjalanan Kerja</title>
 <style>
-:root{--bg:#f3f4f6;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#dfe3e8;--pri:#f59e0b;--prit:#1a1200;--sel:#fff1cf;--bad:#dc2626;--ok:#15803d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--sel:#3a2c0a;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--sel:#3a2c0a;--bad:#f87171;--ok:#4ade80;color-scheme:dark}
+:root{--bg:#f3f4f6;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#dfe3e8;--pri:#f59e0b;--prit:#1a1200;--sel:#fff1cf;--bad:#dc2626;--ok:#15803d;--warn:#fde9b8;--warnt:#7a4a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--sel:#3a2c0a;--bad:#f87171;--ok:#4ade80;--warn:#3a2c0a;--warnt:#f5c46b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--sel:#3a2c0a;--bad:#f87171;--ok:#4ade80;--warn:#3a2c0a;--warnt:#f5c46b;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
@@ -53,10 +53,22 @@ button{font:inherit;color:var(--tx);cursor:pointer}
 .mut{color:var(--mut);font-size:14px}
 .empty{text-align:center;color:var(--mut);padding:32px 8px}
 .okt{color:var(--ok);font-weight:600}.badt{color:var(--bad);font-weight:600}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--bd)}
-nav button{border:0;background:none;padding:8px 2px;min-height:62px;font-size:12px;font-weight:600;color:var(--mut)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--bd)}
+nav button{border:0;background:none;padding:8px 0;min-height:62px;font-size:11px;font-weight:600;color:var(--mut)}
 nav button span{display:block;font-size:22px}
 nav button.on{color:var(--tx);box-shadow:inset 0 3px 0 var(--pri)}
+h1 small{font-size:13px;font-weight:400;color:var(--mut);float:right;margin-top:8px}
+.strip{display:flex;flex-wrap:wrap;gap:4px 16px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:15px}
+.strip b{font-size:17px}
+.badge.w{background:var(--warn);color:var(--warnt)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.kp button{min-height:52px;font-size:22px;font-weight:600;border:1.5px solid var(--bd);background:var(--bg);border-radius:12px}
+.fld{border:2px solid var(--bd);border-radius:12px;padding:8px 12px;cursor:pointer}
+.fld.on{border-color:var(--pri)}
+.fld small{display:block;font-size:12px;color:var(--mut)}
+.fld b{font-size:20px}
+.est{background:var(--sel);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px;line-height:1.5}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 </style>
@@ -65,6 +77,7 @@ nav button.on{color:var(--tx);box-shadow:inset 0 3px 0 var(--pri)}
 <main id="v"></main>
 <nav>
 <button data-act="tab" data-v="trip"><span>🧭</span>Perjalanan</button>
+<button data-act="tab" data-v="bbm"><span>⛽</span>BBM</button>
 <button data-act="tab" data-v="hist"><span>🕘</span>Histori</button>
 <button data-act="tab" data-v="res"><span>📤</span>Resume</button>
 <button data-act="tab" data-v="set"><span>⚙️</span>Pengaturan</button>
@@ -77,6 +90,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const V={bus:['🚌','Bus'],mobil:['🚗','Mobil'],motor:['🏍️','Motor']};
+const FU=['Pertalite','Pertamax','Pertamax Turbo','Dexlite','Biosolar'];
+const DEFP={'Pertalite':10000,'Pertamax':12500,'Pertamax Turbo':13400,'Dexlite':13200,'Biosolar':6800};
+const nf=n=>Number(n).toLocaleString('id-ID');
+const n1=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:1});
 const p2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const today=()=>ymd(new Date());
@@ -88,14 +105,17 @@ const dur=(a,b)=>{if(!a||!b)return null;const x=a.split(':').map(Number),y=b.spl
 const fm=d=>d==null?'-':d>=60?Math.floor(d/60)+' j '+(d%60)+' mnt':d+' mnt';
 const avg=l=>{const d=l.map(t=>dur(t.t1,t.t2)).filter(x=>x!=null);return d.length?Math.round(d.reduce((a,b)=>a+b,0)/d.length):null};
 
-let S={trips:[],cfg:{wa:'',veh:'motor',sep:';'}};
-let f={},editId=null,tab='trip',filt='all',range='7',confirmDel=null,wipeAsk=false;
+let S={trips:[],fuel:[],cfg:{wa:'',veh:'motor',sep:';',prices:{}}};
+let f={},editId=null,tab='trip',filt='trip',tsub='',scope='all',range='7',confirmDel=null,wipeAsk=false;
+let bf='Pertalite',act='b',val={b:'',k:'',p:''},pe=false,when='',editT=false,editB=null;
 const LS='tracker-perjalanan-v1';
 const store=(()=>{try{localStorage.setItem('pk-t','1');return localStorage}catch(e){return null}})();
-try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.trips=j.trips||[];S.cfg=Object.assign(S.cfg,j.cfg)}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.trips=j.trips||[];S.fuel=j.fuel||[];S.cfg=Object.assign(S.cfg,j.cfg)}}catch(e){}
 const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 function resetForm(){f={cat:new Date().getHours()<12?'berangkat':'pulang',date:today(),veh:S.cfg.veh||'motor',t0:'',t1:'',t2:'',note:'',which:'t1',op:S.cfg.op||'',opx:''}}
 resetForm();
+const nowDT=()=>today()+'T'+hm();when=nowDT();
+const price=x=>(S.cfg.prices&&S.cfg.prices[x])||DEFP[x];
 
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -107,11 +127,15 @@ function loadSyCfg(){try{const c=JSON.parse(localStorage.getItem('pk-sync')||'nu
 function startSync(c){
   syCfg=c;SY=c?Sync.create({url:c.url,kode:c.kode,storage:store,key:'pk'}):null;
   if(SY&&SY.list('trips').length)S.trips=SY.list('trips');
+  if(SY&&SY.list('pk_bbm').length)S.fuel=SY.list('pk_bbm');
+  pullPrices();
 }
+// Harga bahan bakar ikut disinkron (satu catatan "harga"), supaya sama di semua HP.
+function pullPrices(){if(!SY)return;const h=SY.list('pk_harga')[0];if(h&&h.prices&&!SY.queued('pk_harga').length)S.cfg.prices=h.prices}
 function afterSync(r){
   if(!SY)return;
   lastErr=r&&!r.ok?r.error:null;
-  S.trips=SY.list('trips');lsSave();
+  S.trips=SY.list('trips');S.fuel=SY.list('pk_bbm');pullPrices();lsSave();
   const ae=document.activeElement;
   if(!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')))render();
 }
@@ -119,9 +143,12 @@ function afterSync(r){
 function uploadLocalOnce(){
   if(!SY||localStorage.getItem('pk-uploaded-'+syCfg.kode))return;
   const have=new Set(SY.list('trips').map(t=>t.id));
-  let n=0;JSON.parse(localStorage.getItem(LS)||'{"trips":[]}').trips.forEach(t=>{if(t&&t.id&&!have.has(t.id)){SY.put('trips',t.id,t);n++}});
+  let n=0;const loc=JSON.parse(localStorage.getItem(LS)||'{"trips":[]}');
+  loc.trips.forEach(t=>{if(t&&t.id&&!have.has(t.id)){SY.put('trips',t.id,t);n++}});
+  const haveF=new Set(SY.list('pk_bbm').map(h=>h.id));
+  (loc.fuel||[]).forEach(h=>{if(h&&h.id&&!haveF.has(h.id)){SY.put('pk_bbm',h.id,h);n++}});
   try{localStorage.setItem('pk-uploaded-'+syCfg.kode,'1')}catch(e){}
-  if(n)toast(n+' perjalanan dari HP ini dikirim');
+  if(n)toast(n+' catatan dari HP ini dikirim');
 }
 function pull(){if(!SY)return;SY.pull().then(r=>{if(r.ok){uploadLocalOnce();if(SY.pending())return SY.flush()}return r}).then(afterSync)}
 function connect(c,msg){
@@ -130,9 +157,11 @@ function connect(c,msg){
 }
 
 function persistCfg(){lsSave()}
+function persistPrices(){lsSave();if(SY)SY.put('pk_harga','harga',{prices:S.cfg.prices}).then(afterSync)}
 function persistTrip(t){const i=S.trips.findIndex(x=>x.id===t.id);if(i>=0)S.trips[i]=t;else S.trips.push(t);lsSave();if(SY)SY.put('trips',t.id,t).then(afterSync)}
-function delTrip(id){S.trips=S.trips.filter(x=>x.id!==id);lsSave();if(SY)SY.put('trips',id,null).then(afterSync);confirmDel=null;render();toast('Data dihapus')}
-function wipeAll(){const ids=S.trips.map(t=>t.id);S.trips=[];lsSave();if(SY)ids.forEach(id=>SY.put('trips',id,null).then(afterSync));wipeAsk=false;render();toast('Semua data dihapus')}
+function persistFuel(h){const o={id:h.id,dt:h.dt,f:h.f,c:h.c,p:h.p,l:h.l,km:h.km};const i=S.fuel.findIndex(x=>x.id===o.id);if(i>=0)S.fuel[i]=o;else S.fuel.push(o);lsSave();if(SY)SY.put('pk_bbm',o.id,o).then(afterSync)}
+function delItem(id){const isF=S.fuel.some(x=>x.id===id);S.trips=S.trips.filter(x=>x.id!==id);S.fuel=S.fuel.filter(x=>x.id!==id);lsSave();if(SY)SY.put(isF?'pk_bbm':'trips',id,null).then(afterSync);confirmDel=null;render();toast('Data dihapus')}
+function wipeAll(){const ids=S.trips.map(t=>t.id),fid=S.fuel.map(h=>h.id);S.trips=[];S.fuel=[];lsSave();if(SY){ids.forEach(id=>SY.put('trips',id,null).then(afterSync));fid.forEach(id=>SY.put('pk_bbm',id,null).then(afterSync))}wipeAsk=false;render();toast('Semua data dihapus')}
 
 function save(){
   const note=(f.note||'').trim(),wasEdit=!!editId;let msg='Perjalanan disimpan',next='t1';
@@ -159,6 +188,40 @@ function save(){
   editId=null;resetForm();f.which=next;
   if(wasEdit)tab='hist';
   render();toast(msg);
+}
+
+const fc=()=>Perjalanan.fuelCalc(S.fuel);
+const strip=h=>'<div class="strip">'+h+'</div>';
+const fmtDT=v=>new Date(v).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const pad=()=>'<div class="kp">'+['1','2','3','4','5','6','7','8','9','000','0','⌫'].map(k=>'<button data-act="key" data-v="'+k+'" aria-label="'+(k==='⌫'?'Hapus':k)+'">'+k+'</button>').join('')+'</div>';
+function saveBBM(){
+  const er=$('#err'),c=+val.b,km=+val.k,last=fc().filter(h=>h.id!==editB)[0];
+  if(!c){er.textContent='Isi biaya dulu';act='b';return}
+  if(!km){er.textContent='Isi kilometer dulu';act='k';return}
+  if(last&&km<=last.km&&when>last.dt){er.textContent='Kilometer harus lebih besar dari '+nf(last.km);act='k';return}
+  const p=price(bf);
+  persistFuel({id:editB||'b'+Date.now(),dt:when,f:bf,c:c,p:p,l:c/p,km:km});
+  const wasEdit=!!editB;editB=null;val={b:'',k:'',p:''};act='b';when=nowDT();editT=false;
+  if(wasEdit){tab='hist';filt='bbm'}
+  render();toast(wasEdit?'Perubahan disimpan':'Pengisian disimpan');
+}
+function vBBM(){
+  const L=fc(),s=Perjalanan.fuelStats(L),lit=val.b?(+val.b)/price(bf):0,last=L.filter(h=>h.id!==editB)[0],dist=last?(+val.k)-last.km:0;
+  let e=lit?'💧 '+n1(lit)+' liter':'Isi biaya untuk melihat liter';
+  if(lit&&+val.k&&last)e+=dist>0?' · '+nf(dist)+' km ÷ '+n1(lit)+' L = <b>'+n1(dist/lit)+' km/L</b>':' · km harus lebih dari '+nf(last.km);
+  const on=c=>act===c&&!pe?' on':'';
+  return '<h1>'+(editB?'Edit pengisian':'BBM')+'</h1><div class="card">'
+  +'<div style="display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:6px">🕒 <span style="flex:1">'+fmtDT(when)+'</span><button class="sec sm" style="width:auto;margin:0;padding:0 12px" data-act="wnow">Sekarang</button><button class="sec sm" style="width:auto;margin:0;padding:0 12px" data-act="wedit">Ubah</button></div>'
+  +(editT?'<input type="datetime-local" id="fw" value="'+when+'" style="margin-bottom:6px">':'')
+  +'<div class="chips" style="margin:6px 0 4px">'+FU.map(x=>'<button data-act="bf" data-v="'+x+'" class="'+(x===bf?'on':'')+'">'+x+'</button>').join('')+'</div>'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span class="mut">Rp '+nf(price(bf))+' per liter</span><button class="sec sm" style="width:auto;margin:0;padding:0 12px" data-act="pe">✏️ '+(pe?'Tutup':'Ubah harga')+'</button></div>'
+  +(pe?'<div class="strip" style="display:block;margin:0 0 10px"><div class="mut">Harga baru '+esc(bf)+' per liter (ketik di keypad)</div><div style="font-size:22px;font-weight:700;margin:2px 0 8px">Rp '+nf(val.p||0)+'</div><div class="seg"><button class="sec" style="margin:0;background:var(--pri);color:var(--prit);border-color:var(--pri)" data-act="savep">Simpan harga</button><button class="sec" style="margin:0" data-act="pe">Batal</button></div></div>':'')
+  +'<div class="seg"><div class="fld'+on('b')+'" data-act="fb" role="button" tabindex="0"><small>Biaya</small><b>Rp '+nf(val.b||0)+'</b></div><div class="fld'+on('k')+'" data-act="fk" role="button" tabindex="0"><small>Kilometer</small><b>'+nf(val.k||0)+' km</b></div></div>'
+  +strip('<span><b>'+(s.kl?n1(s.kl):'-')+'</b> km/L rata-rata</span><span><b>Rp '+(s.pk?nf(Math.round(s.pk)):'-')+'</b>/km</span>')
+  +pad()+'<div class="est">'+e+'</div><div class="err" id="err"></div>'
+  +'<button class="big" style="margin-top:0" data-act="saveb">'+(editB?'Simpan perubahan':'Simpan pengisian')+'</button>'
+  +(editB?'<button class="sec" data-act="cancelb">Batal</button>':'')
+  +'</div><p class="mut">Riwayat pengisian ada di tab Histori.</p>';
 }
 
 const sorted=(l,asc)=>l.slice().sort((a,b)=>{const k=x=>x.date+(x.t1||x.t0||'');const r=k(a).localeCompare(k(b));return asc?r:-r});
@@ -196,33 +259,36 @@ function vTrip(){
 }
 
 function vHist(){
-  let l=sorted(S.trips);
-  const all=l;
-  if(filt!=='all')l=l.filter(t=>t.cat===filt);
-  const a=avg(l),w=l.map(t=>dur(t.t0,t.t1)).filter(x=>x!=null);
-  let o='<h1>Histori</h1><div class="chips">'
-  +[['all','Semua'],['berangkat','Berangkat'],['pulang','Pulang']].map(x=>'<button data-act="filt" data-v="'+x[0]+'" class="'+(filt===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
-  +'<div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><b>'+l.length+'</b><span>Perjalanan</span></div><div><b>'+(a==null?'-':fm(a))+'</b><span>Rata-rata durasi</span></div>'+(w.length?'<div><b>'+fm(Math.round(w.reduce((x,y)=>x+y,0)/w.length))+'</b><span>Rata-rata tunggu bus</span></div>':'')+'</div>';
-  if(!all.length)return o+'<div class="empty">Belum ada perjalanan.<br>Catat dulu di tab Perjalanan.</div>';
-  if(!l.length)return o+'<div class="empty">Tidak ada data untuk filter ini.</div>';
+  let it=S.trips.map(t=>({k:'t',key:t.date+(t.t1||t.t0||'00:00'),d:t})).concat(fc().map(h=>({k:'b',key:h.dt.slice(0,10)+h.dt.slice(11),d:h})));
+  it=it.filter(x=>filt==='all'||(filt==='bbm'?x.k==='b':x.k==='t'&&(!tsub||x.d.cat===tsub))).sort((a,b)=>b.key.localeCompare(a.key));
+  const tl=it.filter(x=>x.k==='t').map(x=>x.d),bl=it.filter(x=>x.k==='b').map(x=>x.d),a=avg(tl),st=Perjalanan.fuelStats(bl),w=tl.map(t=>dur(t.t0,t.t1)).filter(x=>x!=null);
+  let o='<h1>Histori</h1><div class="chips" style="margin-bottom:6px">'
+  +[['trip','Perjalanan'],['bbm','BBM'],['all','Semua']].map(x=>'<button data-act="filt" data-v="'+x[0]+'" class="'+(filt===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
+  +(filt==='trip'?'<div class="chips" style="margin-bottom:6px">'+[['berangkat','Berangkat'],['pulang','Pulang']].map(x=>'<button class="sm '+(tsub===x[0]?'on':'')+'" data-act="tsub" data-v="'+x[0]+'" style="min-height:36px">'+x[1]+'</button>').join('')+'</div>':'')
+  +strip((tl.length?'<span><b>'+tl.length+'</b> perjalanan</span><span>Rata-rata <b>'+(a==null?'-':fm(a))+'</b></span>'+(w.length?'<span>Tunggu <b>'+fm(Math.round(w.reduce((x,y)=>x+y,0)/w.length))+'</b></span>':''):'')+(bl.length?'<span><b>'+bl.length+'</b> isi BBM</span><span><b>'+(st.kl?n1(st.kl):'-')+'</b> km/L</span>':''));
+  if(!it.length)return o+'<div class="empty">Belum ada data untuk pilihan ini.<br>Catat dulu di tab Perjalanan atau BBM.</div>';
   let last='';
-  const q=SY?SY.queued('trips'):[];
-  l.forEach(t=>{
-    if(t.date!==last){last=t.date;o+='<div class="dh">'+dname(t.date)+', '+fdt(t.date)+'</div>'}
-    const v=V[t.veh]||['🚦',t.veh];
-    o+='<div class="item"><div class="ih"><span class="badge">'+(t.cat==='berangkat'?'🌅 Berangkat':'🌇 Pulang')+'</span><span>'+v[0]+' '+esc(v[1])+(t.op?' · '+esc(t.op):'')+'</span><span class="sp"></span>'
-    +(confirmDel===t.id
-      ?'<button class="ic danger" data-act="del2" data-id="'+t.id+'">Yakin hapus</button><button class="ic" data-act="nodel">✖</button>'
-      :'<button class="ic" aria-label="Edit" data-act="edit" data-id="'+t.id+'">✏️</button><button class="ic" aria-label="Hapus" data-act="del" data-id="'+t.id+'">🗑️</button>')
-    +'</div>'+(t.t0?'<div class="note">🚌 Bus datang '+esc(t.t0)+(t.t1?' · tunggu '+fm(dur(t.t0,t.t1)):'')+'</div>':'')+(t.t1?'<div class="it">'+esc(t.t1)+' → '+(t.t2?esc(t.t2)+' &nbsp;<b>'+fm(dur(t.t1,t.t2))+'</b>':'<span class="mut">belum sampai</span>')+'</div>':'<div class="it"><span class="mut">belum naik</span></div>')
-    +(t.t2||!t.t1?'':'<button class="ghost sm" data-act="arrive" data-id="'+t.id+'">Sampai sekarang</button>')
-    +(t.note?'<div class="note">'+esc(t.note)+'</div>':'')
-    +(q.includes(t.id)?'<div class="note">⏳ belum terkirim</div>':'')+'</div>';
+  const q=SY?SY.queued('trips').concat(SY.queued('pk_bbm')):[];
+  it.forEach(x=>{
+    const dd=x.key.slice(0,10),id=x.d.id;
+    if(dd!==last){last=dd;o+='<div class="dh">'+dname(dd)+', '+fdt(dd)+'</div>'}
+    const acts=confirmDel===id?'<button class="ic danger" data-act="del2" data-id="'+id+'">Yakin hapus</button><button class="ic" data-act="nodel">✖</button>':'<button class="ic" aria-label="Edit" data-act="'+(x.k==='t'?'edit':'editb')+'" data-id="'+id+'">✏️</button><button class="ic" aria-label="Hapus" data-act="del" data-id="'+id+'">🗑️</button>';
+    if(x.k==='t'){const t=x.d,v=V[t.veh]||['🚦',t.veh];
+      o+='<div class="item"><div class="ih"><span class="badge">'+(t.cat==='berangkat'?'🌅 Berangkat':'🌇 Pulang')+'</span><span>'+v[0]+' '+esc(v[1])+(t.op?' · '+esc(t.op):'')+'</span><span class="sp"></span>'+acts+'</div>'
+      +(t.t0?'<div class="note">🚌 Bus datang '+esc(t.t0)+(t.t1?' · tunggu '+fm(dur(t.t0,t.t1)):'')+'</div>':'')+(t.t1?'<div class="it">'+esc(t.t1)+' → '+(t.t2?esc(t.t2)+' &nbsp;<b>'+fm(dur(t.t1,t.t2))+'</b>':'<span class="mut">belum sampai</span>')+'</div>':'<div class="it"><span class="mut">belum naik</span></div>')
+      +(t.t2||!t.t1?'':'<button class="ghost sm" data-act="arrive" data-id="'+t.id+'">Sampai sekarang</button>')
+      +(t.note?'<div class="note">'+esc(t.note)+'</div>':'')
+      +(q.includes(t.id)?'<div class="note">⏳ belum terkirim</div>':'')+'</div>';
+    }else{const h=x.d;
+      o+='<div class="item"><div class="ih"><span class="badge w">⛽ BBM</span><span>'+esc(h.f)+' · '+n1(h.l)+' L</span><span class="sp"></span>'+acts+'</div>'
+      +'<div class="it" style="display:flex;justify-content:space-between"><span>Rp '+nf(h.c)+'</span><span class="'+(h.e?'okt':'mut')+'" style="font-size:16px">'+(h.e?n1(h.e)+' km/L':'isi pertama')+'</span></div>'
+      +'<div class="note">'+h.dt.slice(11)+' · '+nf(h.km)+' km'+(h.j?' · +'+nf(h.j)+' km':'')+' · Rp '+nf(h.p)+'/L</div>'
+      +(q.includes(h.id)?'<div class="note">⏳ belum terkirim</div>':'')+'</div>';}
   });
   return o;
 }
 
-function buildText(){
+function buildTrips(){
   const l=sorted(S.trips.filter(inRange),true);
   if(!l.length)return 'Belum ada data perjalanan pada periode ini.';
   let o='*Rekap Perjalanan Kerja*\nPeriode: '+fdt(l[0].date)+' s/d '+fdt(l[l.length-1].date)+'\n',last='';
@@ -235,8 +301,19 @@ function buildText(){
   return o;
 }
 
+function buildFuel(){
+  const l=fc().filter(h=>inRange({date:h.dt.slice(0,10)})).reverse();
+  if(!l.length)return 'Belum ada pengisian BBM pada periode ini.';
+  const st=Perjalanan.fuelStats(l),L=l.reduce((a,h)=>a+h.l,0),C=l.reduce((a,h)=>a+h.c,0);
+  let o='*Rekap Bahan Bakar*\nPeriode: '+fdt(l[0].dt.slice(0,10))+' s/d '+fdt(l[l.length-1].dt.slice(0,10))+'\n\n';
+  l.forEach(h=>{o+='- '+fdt(h.dt.slice(0,10))+' '+h.f+' '+n1(h.l)+' L, Rp '+nf(h.c)+(h.e?' ('+nf(h.j)+' km, '+n1(h.e)+' km/L)':'')+'\n'});
+  o+='\nTotal: '+l.length+' isi, '+n1(L)+' liter, Rp '+nf(C);
+  if(st.kl)o+='\nRata-rata konsumsi: '+n1(st.kl)+' km/L\nBiaya per km: Rp '+nf(Math.round(st.pk));
+  return o;
+}
+function buildText(){return scope==='trip'?buildTrips():scope==='bbm'?buildFuel():buildTrips()+'\n\n'+buildFuel()}
 function vRes(){
-  return '<h1>Resume</h1><div class="chips">'
+  return '<h1>Resume</h1><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">'+[['all','Semua'],['trip','Perjalanan'],['bbm','BBM']].map(x=>'<button data-act="scope" data-v="'+x[0]+'" class="'+(scope===x[0]?'on':'')+'" style="font-size:14px">'+x[1]+'</button>').join('')+'</div><div class="chips">'
   +[['7','7 hari'],['30','30 hari'],['month','Bulan ini'],['all','Semua']].map(x=>'<button data-act="range" data-v="'+x[0]+'" class="'+(range===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
   +'<div class="card"><label>Pratinjau draft</label><textarea id="rp" readonly>'+esc(buildText())+'</textarea>'
   +'<button class="big" data-act="copy" style="margin-top:12px">📋 Salin draft</button></div>'
@@ -258,16 +335,17 @@ function vSet(){
   +'<button class="big" data-act="syc">🔗 Sambungkan</button>'
   +(SY?'<button class="sec" data-act="sypull">🔄 Ambil data sekarang</button>':'')+'</div>'
   +'<div class="card"><label>Unduh data (CSV)</label>'
-  +'<div class="mut" style="margin-bottom:8px">'+S.trips.length+' perjalanan tercatat. Pemisah kolom:</div>'
+  +'<div class="mut" style="margin-bottom:8px">'+S.trips.length+' perjalanan · '+S.fuel.length+' pengisian BBM. Pemisah kolom:</div>'
   +'<div class="seg">'+[[';','Titik koma (Excel Indonesia)'],[',','Koma']].map(x=>'<button data-act="sep" data-v="'+x[0]+'" class="'+(S.cfg.sep===x[0]?'on':'')+'" style="font-size:14px">'+x[1]+'</button>').join('')+'</div>'
-  +'<button class="big" data-act="csv">⬇️ Unduh CSV</button></div>'
+  +'<div class="seg" style="margin-top:12px"><button class="big" style="margin:0;font-size:16px" data-act="csv">⬇️ Perjalanan</button><button class="big" style="margin:0;font-size:16px" data-act="csvb">⬇️ BBM</button></div>'
+  +'<div class="mut" style="margin-top:8px">Harga bahan bakar diubah dari tab BBM.</div></div>'
   +'<div class="card"><label>Hapus semua data</label>'
-  +(wipeAsk?'<div class="mut" style="margin-bottom:8px">Semua perjalanan akan dihapus permanen'+(SY?', juga di head unit':'')+'. Unduh CSV dulu bila perlu.</div><div class="seg"><button class="sec danger" style="margin:0" data-act="wipe">Ya, hapus semua</button><button class="sec" style="margin:0" data-act="nowipe">Batal</button></div>'
+  +(wipeAsk?'<div class="mut" style="margin-bottom:8px">Semua perjalanan dan data BBM akan dihapus permanen'+(SY?', juga di head unit':'')+'. Unduh CSV dulu bila perlu.</div><div class="seg"><button class="sec danger" style="margin:0" data-act="wipe">Ya, hapus semua</button><button class="sec" style="margin:0" data-act="nowipe">Batal</button></div>'
    :'<button class="sec danger" style="margin:0" data-act="wipe">🗑️ Hapus semua data</button>')+'</div>';
 }
 
 function render(){
-  $('#v').innerHTML=tab==='trip'?vTrip():tab==='hist'?vHist():tab==='res'?vRes():vSet();
+  $('#v').innerHTML=tab==='trip'?vTrip():tab==='bbm'?vBBM():tab==='hist'?vHist():tab==='res'?vRes():vSet();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
 }
 
@@ -282,12 +360,12 @@ function sendWA(){
   if(n.startsWith('0'))n='62'+n.slice(1);
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(buildText()),'_blank');
 }
-function dlCsv(){
-  const csv=Perjalanan.csvText(S.trips,S.cfg.sep||';');
+function dlCsv(kind){
+  const csv=kind==='b'?Perjalanan.csvFuel(S.fuel,S.cfg.sep||';'):Perjalanan.csvText(S.trips,S.cfg.sep||';');
   try{
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    a.download='perjalanan_'+today()+'.csv';
+    a.download=(kind==='b'?'bbm_':'perjalanan_')+today()+'.csv';
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     toast('CSV diunduh');
@@ -297,7 +375,7 @@ function dlCsv(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
-  if(a==='tab'){tab=v;confirmDel=null;wipeAsk=false;render()}
+  if(a==='tab'){tab=v;confirmDel=null;wipeAsk=false;pe=false;if(v!=='bbm'){val={b:'',k:'',p:''};act='b'}render()}
   else if(a==='cat'){f.cat=v;render()}
   else if(a==='veh'){f.veh=v;render()}
   else if(a==='now'){f[f.which]=hm();render()}
@@ -305,17 +383,34 @@ document.addEventListener('click',e=>{
   else if(a==='op'){f.op=f.op===v?'':v;render()}
   else if(a==='save')save();
   else if(a==='cancel'){editId=null;resetForm();render()}
-  else if(a==='filt'){filt=v;render()}
+  else if(a==='filt'){filt=v;tsub='';render()}
+  else if(a==='tsub'){tsub=tsub===v?'':v;render()}
+  else if(a==='key'){
+    const c=pe?'p':act,max=c==='b'?9:c==='k'?7:6;let x=val[c];
+    if(v==='⌫')x=x.slice(0,-1);else{if(x===''&&(v==='0'||v==='000'))return;if((x+v).length>max)return;x+=v}
+    val[c]=x;render()}
+  else if(a==='bf'){bf=v;val.p='';render()}
+  else if(a==='pe'){pe=!pe;val.p='';render()}
+  else if(a==='savep'){if(!val.p){toast('Isi harga dulu');return}S.cfg.prices=Object.assign({},S.cfg.prices,{[bf]:+val.p});persistPrices();val.p='';pe=false;render();toast('Harga '+bf+' diperbarui')}
+  else if(a==='fb'){act='b';pe=false;render()}
+  else if(a==='fk'){act='k';pe=false;render()}
+  else if(a==='wnow'){when=nowDT();render()}
+  else if(a==='wedit'){editT=!editT;render()}
+  else if(a==='saveb')saveBBM();
+  else if(a==='cancelb'){editB=null;val={b:'',k:'',p:''};when=nowDT();editT=false;render()}
+  else if(a==='editb'){const h=S.fuel.find(x=>x.id===id);if(h){editB=id;bf=h.f;val={b:String(h.c),k:String(h.km),p:''};when=h.dt;act='b';tab='bbm';render()}}
+  else if(a==='scope'){scope=v;render()}
   else if(a==='edit'){const t=S.trips.find(x=>x.id===id);if(t){const k=OPS.includes(t.op);f={cat:t.cat,date:t.date,veh:t.veh,t0:t.t0||'',t1:t.t1,t2:t.t2,note:t.note,which:'t1',op:t.op?(k?t.op:'Lainnya'):'',opx:t.op&&!k?t.op:''};editId=id;tab='trip';render()}}
   else if(a==='del'){confirmDel=id;render()}
   else if(a==='nodel'){confirmDel=null;render()}
-  else if(a==='del2')delTrip(id);
+  else if(a==='del2')delItem(id);
   else if(a==='arrive'){const t=S.trips.find(x=>x.id===id);if(t){persistTrip(Object.assign({},t,{t2:hm()}));render();toast('Jam sampai dicatat')}}
   else if(a==='range'){range=v;render()}
   else if(a==='copy')copyText(buildText(),'Draft disalin');
   else if(a==='wa')sendWA();
   else if(a==='sep'){S.cfg.sep=v;persistCfg();render()}
-  else if(a==='csv')dlCsv();
+  else if(a==='csv')dlCsv('t');
+  else if(a==='csvb')dlCsv('b');
   else if(a==='wipe'){if(wipeAsk)wipeAll();else{wipeAsk=true;render()}}
   else if(a==='nowipe'){wipeAsk=false;render()}
   else if(a==='syc'){
@@ -330,6 +425,7 @@ document.addEventListener('change',e=>{
   const i=e.target.id,v=e.target.value;
   if(i==='fd'){f.date=v||today();render()}
   else if(i==='ft'){f[f.which]=v;render()}
+  else if(i==='fw'&&v){when=v;render()}
   else if(i==='wa'){S.cfg.wa=v;persistCfg()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='fn')f.note=e.target.value;if(e.target.id==='fox')f.opx=e.target.value});

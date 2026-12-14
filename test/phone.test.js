@@ -39,3 +39,46 @@ test('csvText: urutan tanggal naik, BOM, pemisah, kutip', () => {
   assert.equal(lines[3].split(';')[7], '"30"');
   assert.equal(P.csvText(trips, ',').split('\r\n')[1].split(',').length, 9);
 });
+
+test('fuelCalc: jarak dari isi sebelumnya, konsumsi km/L, terbaru dulu', () => {
+  const list = [
+    { id: 'b3', dt: '2026-12-12T08:05', f: 'Pertamax', c: 150000, p: 12500, l: 12, km: 44290 },
+    { id: 'b1', dt: '2026-12-01T07:40', f: 'Pertalite', c: 100000, p: 10000, l: 10, km: 44000 },
+    { id: 'b2', dt: '2026-12-06T17:30', f: 'Pertalite', c: 120000, p: 10000, l: 12, km: 44150 },
+  ];
+  const r = P.fuelCalc(list);
+  assert.deepEqual(r.map(h => h.id), ['b3', 'b2', 'b1']);
+  assert.equal(r[2].j, 0);
+  assert.equal(r[2].e, 0);
+  assert.equal(r[1].j, 150);
+  assert.equal(r[1].e, 12.5);
+  assert.equal(r[0].j, 140);
+  assert.ok(Math.abs(r[0].e - 140 / 12) < 1e-9);
+  const s = P.fuelStats(r);
+  assert.ok(Math.abs(s.kl - 290 / 24) < 1e-9);
+  assert.ok(Math.abs(s.pk - 270000 / 290) < 1e-9);
+  assert.deepEqual(P.fuelStats([]), { kl: null, pk: null });
+});
+
+test('fuelCalc: km yang tidak naik tidak dihitung', () => {
+  const r = P.fuelCalc([
+    { id: 'a', dt: '2026-12-01T07:00', f: 'Pertalite', c: 100000, p: 10000, l: 10, km: 5000 },
+    { id: 'b', dt: '2026-12-05T07:00', f: 'Pertalite', c: 100000, p: 10000, l: 10, km: 5000 },
+  ]);
+  assert.equal(r[0].j, 0);
+  assert.equal(r[0].e, 0);
+});
+
+test('csvFuel: kolom, urutan naik, desimal koma bila pemisah titik koma', () => {
+  const list = [
+    { id: 'b2', dt: '2026-12-06T17:30', f: 'Pertalite', c: 120000, p: 10000, l: 12, km: 44150 },
+    { id: 'b1', dt: '2026-12-01T07:40', f: 'Pertalite', c: 100000, p: 10000, l: 10, km: 44000 },
+    { id: 'b3', dt: '2026-12-12T08:05', f: 'Pertamax', c: 150000, p: 12500, l: 12, km: 44290 },
+  ];
+  const lines = P.csvFuel(list, ';').split('\r\n');
+  assert.equal(lines[0].slice(1), '"tanggal";"jam";"jenis";"harga_per_liter";"biaya";"liter";"km";"jarak_km";"km_per_liter"');
+  assert.equal(lines[1], '"2026-12-01";"07:40";"Pertalite";"10000";"100000";"10";"44000";"";""');
+  assert.equal(lines[2], '"2026-12-06";"17:30";"Pertalite";"10000";"120000";"12";"44150";"150";"12,5"');
+  assert.equal(lines[3].split(';')[8], '"11,67"');
+  assert.equal(P.csvFuel(list, ',').split('\r\n')[3].split(',')[8], '"11.67"');
+});

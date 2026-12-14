@@ -31,5 +31,31 @@
     return '﻿' + rows.map(r => r.map(q).join(sep)).join('\r\n');
   }
 
-  return { parseInvite, validUrl, validKode, csvText, dur };
+  // BBM: tiap isi {id, dt:'YYYY-MM-DDTHH:MM', f:jenis, c:biaya, p:harga/L saat itu, l:liter, km}.
+  // Jarak = selisih km dari isi sebelumnya; konsumsi = jarak ÷ liter isi ini (tangki diisi penuh). Hasil: terbaru dulu.
+  function fuelCalc(list) {
+    const a = (list || []).slice().sort((x, y) => String(x.dt).localeCompare(String(y.dt)));
+    let pv = null;
+    const out = a.map(h => {
+      const j = pv && h.km > pv.km ? h.km - pv.km : 0;
+      pv = h;
+      return Object.assign({}, h, { j, e: j && h.l ? j / h.l : 0 });
+    });
+    return out.reverse();
+  }
+  function fuelStats(rows) {
+    const w = (rows || []).filter(h => h.e > 0);
+    const D = w.reduce((a, h) => a + h.j, 0), L = w.reduce((a, h) => a + h.l, 0), C = w.reduce((a, h) => a + h.c, 0);
+    return { kl: w.length ? D / L : null, pk: w.length ? C / D : null };
+  }
+  function csvFuel(list, sep) {
+    sep = sep || ';';
+    const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+    const dec = x => { const r = Math.round(x * 100) / 100; return sep === ';' ? String(r).replace('.', ',') : String(r); };
+    const rows = [['tanggal', 'jam', 'jenis', 'harga_per_liter', 'biaya', 'liter', 'km', 'jarak_km', 'km_per_liter']];
+    fuelCalc(list).reverse().forEach(h => rows.push([h.dt.slice(0, 10), h.dt.slice(11), h.f, h.p, h.c, dec(h.l), h.km, h.j || '', h.e ? dec(h.e) : '']));
+    return '﻿' + rows.map(r => r.map(q).join(sep)).join('\r\n');
+  }
+
+  return { parseInvite, validUrl, validKode, csvText, dur, fuelCalc, fuelStats, csvFuel };
 });
