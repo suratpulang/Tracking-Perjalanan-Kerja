@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f59e0b">
+<meta name="theme-color" content="#f0f0f2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Tracking Perjalanan Kerja</title>
 <style>
-:root{--bg:#f3f4f6;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#dfe3e8;--pri:#f59e0b;--prit:#1a1200;--sel:#fff1cf;--bad:#dc2626;--ok:#15803d;--warn:#fde9b8;--warnt:#7a4a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--sel:#3a2c0a;--bad:#f87171;--ok:#4ade80;--warn:#3a2c0a;--warnt:#f5c46b;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--sel:#3a2c0a;--bad:#f87171;--ok:#4ade80;--warn:#3a2c0a;--warnt:#f5c46b;color-scheme:dark}
+:root{--bg:#f0f0f2;--card:#fff;--tx:#111;--mut:#666;--bd:#e4e4e8;--pri:#111;--prit:#fff;--sel:#cfe6b8;--bad:#dc2626;--ok:#2f6f12;--warn:#fde9b8;--warnt:#7a4a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--pri:#eef1f5;--prit:#111;--sel:#2c4222;--bad:#f87171;--ok:#86d36a;--warn:#3a2c0a;--warnt:#f5c46b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2c3542;--pri:#eef1f5;--prit:#111;--sel:#2c4222;--bad:#f87171;--ok:#86d36a;--warn:#3a2c0a;--warnt:#f5c46b;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
@@ -71,6 +71,32 @@ h1 small{font-size:13px;font-weight:400;color:var(--mut);float:right;margin-top:
 .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
 #toast.show{opacity:1}
+
+/* gaya kartu putih, sorotan hijau mint, tombol hitam */
+h1{font-size:24px;font-weight:600;letter-spacing:-.3px}
+.card{border:0;border-radius:22px;padding:16px}
+input,textarea{border-radius:14px;border-width:1px}
+.seg button,.chips button{border:0;background:var(--bg);border-radius:999px;font-weight:500}
+.seg button.on,.chips button.on,.veh button.on{background:var(--pri);color:var(--prit);border:0}
+.veh button{border:0;border-radius:20px}
+.veh button.on .e{filter:none}
+.big{border-radius:999px;font-weight:500;font-size:17px}
+.sec{border:0;background:var(--bg);border-radius:999px;font-weight:500}
+.ghost{border-radius:999px}
+.dur,.est,.strip{background:var(--sel);border:0;border-radius:18px}
+.sum div{border:0;border-radius:20px}
+.item{border:0;border-radius:20px}
+.badge{background:var(--sel);font-weight:500}
+.ic{border:0;background:var(--bg);border-radius:50%}
+.danger{border:1px solid var(--bad);border-radius:999px}
+.kp button{border:0;border-radius:999px;background:var(--bg);font-weight:500}
+.kp button:active{background:var(--pri);color:var(--prit)}
+.fld{border:0;background:var(--bg);border-radius:16px}
+.fld.on{background:var(--sel);box-shadow:inset 0 0 0 2px var(--pri)}
+nav{display:flex;gap:2px;width:max-content;max-width:calc(100% - 20px);margin:6px auto 10px;padding:5px;border:1px solid var(--bd);border-radius:999px;background:var(--card)}
+nav button{flex:1;min-width:58px;min-height:54px;border-radius:999px;padding:5px 0;font-weight:500;box-shadow:none}
+nav button.on{background:var(--pri);color:var(--prit);box-shadow:none}
+#toast{bottom:96px}
 </style>
 </head>
 <body>
