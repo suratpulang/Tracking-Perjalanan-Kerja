@@ -97,16 +97,29 @@ nav{display:flex;gap:2px;width:max-content;max-width:calc(100% - 20px);margin:6p
 nav button{flex:1;min-width:58px;min-height:54px;border-radius:999px;padding:5px 0;font-weight:500;box-shadow:none}
 nav button.on{background:var(--pri);color:var(--prit);box-shadow:none}
 #toast{bottom:96px}
+
+.sv{flex:none;vertical-align:middle}
+nav button span{display:flex;justify-content:center;height:24px}
+nav button{min-width:66px;padding:5px 2px;font-size:10.5px;white-space:nowrap}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cats button,.veh button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border:0;background:var(--bg);color:var(--tx);border-radius:22px;font-size:14px;font-weight:500}
+.cats button.on,.veh button.on{background:var(--pri);color:var(--prit)}
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.gn{background:var(--sel);border-radius:24px;padding:16px;margin-bottom:12px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trio span{display:block;font-size:12px;opacity:.75}
+.trio b{display:block;font-size:24px;font-weight:600;letter-spacing:-.3px;margin-top:2px}
+.row2 .sec{display:flex;align-items:center;justify-content:center;gap:6px}
 </style>
 </head>
 <body>
 <main id="v"></main>
 <nav>
-<button data-act="tab" data-v="trip"><span>🧭</span>Perjalanan</button>
-<button data-act="tab" data-v="bbm"><span>⛽</span>BBM</button>
-<button data-act="tab" data-v="hist"><span>🕘</span>Histori</button>
-<button data-act="tab" data-v="res"><span>📤</span>Resume</button>
-<button data-act="tab" data-v="set"><span>⚙️</span>Pengaturan</button>
+<button data-act="tab" data-v="trip"><span id="ni-compass"></span>Perjalanan</button>
+<button data-act="tab" data-v="bbm"><span id="ni-fuel"></span>BBM</button>
+<button data-act="tab" data-v="hist"><span id="ni-history"></span>Histori</button>
+<button data-act="tab" data-v="res"><span id="ni-share"></span>Resume</button>
+<button data-act="tab" data-v="set"><span id="ni-sliders"></span>Pengaturan</button>
 </nav>
 <div id="toast"></div>
 <script src="sync.js"></script>
@@ -115,6 +128,10 @@ nav button.on{background:var(--pri);color:var(--prit);box-shadow:none}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const IC={"compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/>", "fuel": "<line x1=\"3\" x2=\"15\" y1=\"22\" y2=\"22\"/><line x1=\"4\" x2=\"14\" y1=\"9\" y2=\"9\"/><path d=\"M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18\"/><path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "sliders": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/>", "sunrise": "<path d=\"M12 2v8\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m8 6 4-4 4 4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>", "sunset": "<path d=\"M12 10V2\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m16 6-4 4-4-4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>", "bus": "<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>", "car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>", "bike": "<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\"/>", "login": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><polyline points=\"10 17 15 12 10 7\"/><line x1=\"15\" x2=\"3\" y1=\"12\" y2=\"12\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>"};
+const ico=(n,z)=>'<svg class="sv" width="'+(z||24)+'" height="'+(z||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
+document.querySelectorAll('nav [id^=ni-]').forEach(e=>{e.innerHTML=ico(e.id.slice(3),22)});
+const VI={bus:'bus',mobil:'car',motor:'bike'};
 const V={bus:['🚌','Bus'],mobil:['🚗','Mobil'],motor:['🏍️','Motor']};
 const FU=['Pertalite','Pertamax','Pertamax Turbo','Dexlite','Biosolar'];
 const DEFP={'Pertalite':10000,'Pertamax':12500,'Pertamax Turbo':13400,'Dexlite':13200,'Biosolar':6800};
@@ -266,7 +283,7 @@ function inRange(t){
 }
 
 const OPS=['Indonesia','Sinar Mandiri','Jaya Utama','Lainnya'];
-const TS=()=>f.veh==='bus'?[['t0','🚌 Bus datang'],['t1','🚏 Naik'],['t2','🏁 Sampai']]:[['t1','🚏 Naik'],['t2','🏁 Sampai']];
+const TS=()=>f.veh==='bus'?[['t0',ico('bus',18)+'Bus datang'],['t1',ico('login',18)+'Naik'],['t2',ico('flag',18)+'Sampai']]:[['t1',ico('login',18)+'Naik'],['t2',ico('flag',18)+'Sampai']];
 function opBlock(){
   if(f.veh!=='bus')return '';
   return '<label>Perusahaan bus</label><div class="chips" style="margin:0">'
@@ -275,16 +292,18 @@ function opBlock(){
 }
 function vTrip(){
   if(f.veh!=='bus'&&f.which==='t0')f.which='t1';const d=dur(f.t1,f.t2);
-  return '<h1>'+(editId?'Edit perjalanan':'Perjalanan')+'</h1><div class="card">'
-  +'<label>Kategori</label><div class="seg">'
-  +['berangkat','pulang'].map(c=>'<button data-act="cat" data-v="'+c+'" class="'+(f.cat===c?'on':'')+'">'+(c==='berangkat'?'🌅 Berangkat':'🌇 Pulang')+'</button>').join('')+'</div>'
+  const bus=f.veh==='bus',c1=bus?['Bus datang',f.t0]:['Naik',f.t1],c2=bus?['Naik',f.t1]:['Sampai',f.t2],c3=bus?['Sampai',f.t2]:['Durasi',d==null?null:fm(d)];
+  return '<h1>'+(editId?'Edit perjalanan':'Perjalanan')+'<small>'+esc(dname(f.date))+', '+esc(fdt(f.date))+'</small></h1>'
+  +'<div class="gn"><div class="trio">'+[c1,c2,c3].map(c=>'<div><span>'+c[0]+'</span><b>'+esc(c[1]||'-')+'</b></div>').join('')+'</div>'+(bus&&d!=null?'<div style="margin-top:8px;font-size:14px">Durasi perjalanan <b>'+fm(d)+'</b></div>':'')+'</div>'
+  +'<div class="card">'
+  +'<label>Kategori</label><div class="cats">'
+  +['berangkat','pulang'].map(c=>'<button data-act="cat" data-v="'+c+'" class="'+(f.cat===c?'on':'')+'">'+ico(c==='berangkat'?'sunrise':'sunset',26)+'<span>'+(c==='berangkat'?'Berangkat':'Pulang')+'</span></button>').join('')+'</div>'
   +'<label>Tanggal</label><input type="date" id="fd" value="'+esc(f.date)+'">'
   +'<label>Kendaraan</label><div class="veh">'
-  +Object.keys(V).map(k=>'<button data-act="veh" data-v="'+k+'" class="'+(f.veh===k?'on':'')+'"><span class="e">'+V[k][0]+'</span>'+V[k][1]+'</button>').join('')+'</div>'
+  +Object.keys(V).map(k=>'<button data-act="veh" data-v="'+k+'" class="'+(f.veh===k?'on':'')+'">'+ico(VI[k],28)+'<span>'+V[k][1]+'</span></button>').join('')+'</div>'
   +opBlock()+'<label>Catat waktu</label><div class="seg" style="grid-template-columns:repeat('+TS().length+',1fr)">'
   +TS().map(x=>'<button data-act="which" data-v="'+x[0]+'" class="'+(f.which===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
-  +'<div class="row2" style="margin-top:10px"><input type="time" id="ft" value="'+esc(f[f.which])+'"><button class="sec" style="margin:0" data-act="now">⏱ Sekarang</button></div>'
-  +'<div class="dur">'+(f.veh==='bus'?'Bus '+esc(f.t0||'-')+' · ':'')+(f.t1?'Naik '+esc(f.t1):'Naik -')+' · '+(f.t2?'Sampai '+esc(f.t2):'Sampai -')+(d==null?'':' · <b>'+fm(d)+'</b>')+'</div>'
+  +'<div class="row2" style="margin-top:10px"><input type="time" id="ft" value="'+esc(f[f.which])+'"><button class="sec" style="margin:0" data-act="now">'+ico('clock',18)+'Sekarang</button></div>'
   +'<label>Catatan (opsional)</label><input id="fn" placeholder="mis. macet, hujan, telat" value="'+esc(f.note)+'">'
   +'<button class="big" data-act="save">'+(editId?'Simpan perubahan':'Simpan perjalanan')+'</button>'
   +(editId?'<button class="sec" data-act="cancel">Batal</button>':'')
