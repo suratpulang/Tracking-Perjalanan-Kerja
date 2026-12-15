@@ -110,16 +110,38 @@ nav button{min-width:66px;padding:5px 2px;font-size:10.5px;white-space:nowrap}
 .trio span{display:block;font-size:12px;opacity:.75}
 .trio b{display:block;font-size:24px;font-weight:600;letter-spacing:-.3px;margin-top:2px}
 .row2 .sec{display:flex;align-items:center;justify-content:center;gap:6px}
+
+.back{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:0;background:var(--card);border-radius:999px;padding:0 14px;font-size:14px;margin-bottom:6px}
+.hd{display:flex;align-items:center;gap:10px}
+.hh{font-size:18px;font-weight:600}
+.hi{width:38px;height:38px;border-radius:50%;background:var(--sel);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.hi.w{background:var(--card)}
+.ib2{position:relative;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.rdt{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+.hcat{display:flex;gap:6px;margin-top:16px}
+.hcat button{flex:1;min-width:0;border:0;background:none;font-size:11px;font-weight:500;padding:0;color:var(--tx)}
+.hcat i{display:flex;width:100%;max-width:56px;aspect-ratio:1;margin:0 auto 4px;border-radius:50%;background:var(--card);align-items:center;justify-content:center}
+.hr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hsec{margin:20px 2px 8px;font-size:16px;font-weight:600}
+.hsec a{font-size:13px;font-weight:400;cursor:pointer}
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hc{background:var(--card);border-radius:22px;padding:12px;cursor:pointer;min-width:0}
+.hc.gn2{background:var(--sel)}
+.hv{font-size:18px;font-weight:600;margin-top:8px;letter-spacing:-.2px}
+.hv small{font-size:12px;font-weight:400;color:var(--mut)}
+.hs{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:34px;margin-top:8px;border:0;border-radius:999px;background:var(--bg);padding:0 12px;font-size:13px}
+.dt{fill:var(--card)}
+.gn .bk{margin-top:12px}
+.bk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:999px;background:var(--pri);color:var(--prit);font-size:16px;font-weight:500}
 </style>
 </head>
 <body>
 <main id="v"></main>
 <nav>
+<button data-act="tab" data-v="home"><span id="ni-home"></span>Home</button>
 <button data-act="tab" data-v="trip"><span id="ni-compass"></span>Perjalanan</button>
 <button data-act="tab" data-v="bbm"><span id="ni-fuel"></span>BBM</button>
 <button data-act="tab" data-v="hist"><span id="ni-history"></span>Histori</button>
-<button data-act="tab" data-v="res"><span id="ni-share"></span>Resume</button>
-<button data-act="tab" data-v="set"><span id="ni-sliders"></span>Pengaturan</button>
 </nav>
 <div id="toast"></div>
 <script src="sync.js"></script>
@@ -128,7 +150,7 @@ nav button{min-width:66px;padding:5px 2px;font-size:10.5px;white-space:nowrap}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-const IC={"compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/>", "fuel": "<line x1=\"3\" x2=\"15\" y1=\"22\" y2=\"22\"/><line x1=\"4\" x2=\"14\" y1=\"9\" y2=\"9\"/><path d=\"M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18\"/><path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "sliders": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/>", "sunrise": "<path d=\"M12 2v8\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m8 6 4-4 4 4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>", "sunset": "<path d=\"M12 10V2\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m16 6-4 4-4-4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>", "bus": "<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>", "car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>", "bike": "<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\"/>", "login": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><polyline points=\"10 17 15 12 10 7\"/><line x1=\"15\" x2=\"3\" y1=\"12\" y2=\"12\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>"};
+const IC={"compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/>", "fuel": "<line x1=\"3\" x2=\"15\" y1=\"22\" y2=\"22\"/><line x1=\"4\" x2=\"14\" y1=\"9\" y2=\"9\"/><path d=\"M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18\"/><path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "sliders": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/>", "sunrise": "<path d=\"M12 2v8\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m8 6 4-4 4 4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>", "sunset": "<path d=\"M12 10V2\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m16 6-4 4-4-4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>", "bus": "<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>", "car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>", "bike": "<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\"/>", "login": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><polyline points=\"10 17 15 12 10 7\"/><line x1=\"15\" x2=\"3\" y1=\"12\" y2=\"12\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "home": "<path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><polyline points=\"9 22 9 12 15 12 15 22\"/>", "up": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>"};
 const ico=(n,z)=>'<svg class="sv" width="'+(z||24)+'" height="'+(z||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 document.querySelectorAll('nav [id^=ni-]').forEach(e=>{e.innerHTML=ico(e.id.slice(3),22)});
 const VI={bus:'bus',mobil:'car',motor:'bike'};
@@ -149,7 +171,7 @@ const fm=d=>d==null?'-':d>=60?Math.floor(d/60)+' j '+(d%60)+' mnt':d+' mnt';
 const avg=l=>{const d=l.map(t=>dur(t.t1,t.t2)).filter(x=>x!=null);return d.length?Math.round(d.reduce((a,b)=>a+b,0)/d.length):null};
 
 let S={trips:[],fuel:[],cfg:{wa:'',veh:'motor',sep:';',prices:{}}};
-let f={},editId=null,tab='trip',filt='trip',tsub='',scope='all',range='7',confirmDel=null,wipeAsk=false;
+let f={},editId=null,tab='home',filt='trip',tsub='',scope='all',range='7',confirmDel=null,wipeAsk=false;
 let bf='Pertalite',act='b',val={b:'',k:'',p:''},pe=false,when='',editT=false,editB=null;
 const LS='tracker-perjalanan-v1';
 const store=(()=>{try{localStorage.setItem('pk-t','1');return localStorage}catch(e){return null}})();
@@ -365,7 +387,7 @@ function buildFuel(){
 }
 function buildText(){return scope==='trip'?buildTrips():scope==='bbm'?buildFuel():buildTrips()+'\n\n'+buildFuel()}
 function vRes(){
-  return '<h1>Resume</h1><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">'+[['all','Semua'],['trip','Perjalanan'],['bbm','BBM']].map(x=>'<button data-act="scope" data-v="'+x[0]+'" class="'+(scope===x[0]?'on':'')+'" style="font-size:14px">'+x[1]+'</button>').join('')+'</div><div class="chips">'
+  return backBtn()+'<h1>Resume</h1><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">'+[['all','Semua'],['trip','Perjalanan'],['bbm','BBM']].map(x=>'<button data-act="scope" data-v="'+x[0]+'" class="'+(scope===x[0]?'on':'')+'" style="font-size:14px">'+x[1]+'</button>').join('')+'</div><div class="chips">'
   +[['7','7 hari'],['30','30 hari'],['month','Bulan ini'],['all','Semua']].map(x=>'<button data-act="range" data-v="'+x[0]+'" class="'+(range===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
   +'<div class="card"><label>Pratinjau draft</label><textarea id="rp" readonly>'+esc(buildText())+'</textarea>'
   +'<button class="big" data-act="copy" style="margin-top:12px">📋 Salin draft</button></div>'
@@ -380,7 +402,7 @@ function syncStatus(){
     +'<div class="mut" style="margin-top:4px">'+(n?n+' perubahan belum terkirim · ':'')+(st.at?'Diperbarui '+new Date(st.at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'Belum pernah diperbarui')+'</div>';
 }
 function vSet(){
-  return '<h1>Pengaturan</h1>'
+  return backBtn()+'<h1>Pengaturan</h1>'
   +'<div class="card"><label>Sinkron Google Sheets</label>'+syncStatus()
   +'<label>Alamat skrip (berakhiran /exec)</label><input id="syu" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(syCfg?syCfg.url:'')+'">'
   +'<label>Kode keluarga</label><input id="syk" autocomplete="off" value="'+esc(syCfg?syCfg.kode:'')+'">'
@@ -396,8 +418,32 @@ function vSet(){
    :'<button class="sec danger" style="margin:0" data-act="wipe">🗑️ Hapus semua data</button>')+'</div>';
 }
 
+
+const backBtn=()=>'<button class="back" data-act="tab" data-v="home">'+ico('home',18)+'Home</button>';
+function vHome(){
+  const L=sorted(S.trips),last=L[0],td=today(),nTd=S.trips.filter(t=>t.date===td).length;
+  const st=Perjalanan.fuelStats(fc()),pend=SY?SY.pending():0,bad=SY&&(lastErr||!SY.status.ok);
+  const ds=L.map(t=>dur(t.t1,t.t2)).filter(x=>x!=null).slice(0,15).reverse(),mx=Math.max.apply(null,ds.concat([1])),av=avg(L);
+  let chart='';
+  if(ds.length){chart='<svg viewBox="0 0 300 70" width="100%" height="70" role="img" aria-label="Grafik titik durasi perjalanan terakhir">';
+    ds.forEach((d,i)=>{const n=Math.max(1,Math.round(d/mx*9));for(let j=0;j<n;j++)chart+='<circle class="dt" cx="'+(10+i*(280/Math.max(ds.length-1,1)))+'" cy="'+(64-j*7)+'" r="3"/>'});chart+='</svg>'}
+  const lv=last?(V[last.veh]?V[last.veh][1]:last.veh):'';
+  const stat=last?(last.t1&&!last.t2?'Belum sampai · naik '+esc(last.t1):cap(last.cat)+' '+esc(last.t1||last.t0||'-')+(last.t2?' → '+esc(last.t2):'')+(last.t2?' · '+fm(dur(last.t1,last.t2)):'')):'Belum ada perjalanan';
+  const card=t=>{const v=V[t.veh]?V[t.veh][1]:t.veh;return '<div class="hc"><div class="hr"><span class="hi">'+ico(t.cat==='berangkat'?'sunrise':'sunset',20)+'</span><span class="mut">'+(t.date===td?'Hari ini':esc(dname(t.date)))+'</span></div><div class="hv">'+esc(t.t1||t.t0||'-')+(t.t2?' → '+esc(t.t2):'')+'</div><div class="mut">'+(t.t2?fm(dur(t.t1,t.t2))+' · ':'')+esc(t.op||v)+'</div><button class="hs" data-act="tab" data-v="hist">Lihat'+ico('up',14)+'</button></div>'};
+  return '<div class="hd"><span class="hi big2">'+ico('compass',22)+'</span><div style="flex:1;min-width:0"><div class="hh">Halo, selamat bekerja</div><div class="mut">'+esc(dname(td))+', '+esc(fdt(td))+' · '+(SY?(bad?'<span class="badt">Sinkron bermasalah</span>':pend?pend+' belum terkirim':'<span class="okt">Tersinkron</span>'):'Tersimpan di HP')+'</div></div>'
+  +'<button class="ib2" data-act="tab" data-v="set" aria-label="Pengaturan">'+ico('sliders',20)+((pend||bad)?'<span class="rdt"></span>':'')+'</button></div>'
+  +'<div class="hcat">'
+  +[['homecat','berangkat','sunrise','Berangkat'],['homecat','pulang','sunset','Pulang'],['tab','bbm','fuel','Isi BBM'],['tab','hist','history','Histori'],['tab','res','share','Resume']].map(c=>'<button data-act="'+c[0]+'" data-v="'+c[1]+'"><i>'+ico(c[2],22)+'</i>'+c[3]+'</button>').join('')+'</div>'
+  +'<div class="gn" style="margin-top:16px"><div class="hr"><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="hi w">'+ico(last&&VI[last.veh]?VI[last.veh]:'compass',20)+'</span><div style="min-width:0"><div style="font-weight:500;font-size:15px">'+(nTd?nTd+' perjalanan hari ini':'Belum ada hari ini')+'</div><div style="font-size:13px;opacity:.8">'+stat+(lv&&last?' · '+esc(last.op||lv):'')+'</div></div></div></div>'
+  +(chart?chart+'<div class="hr" style="font-size:12px;opacity:.8"><span>'+ds.length+' perjalanan terakhir</span><span>rata-rata '+fm(av)+'</span></div>':'')
+  +(last&&last.t1&&!last.t2?'<button class="bk" data-act="arrive" data-id="'+esc(last.id)+'">'+ico('flag',18)+'Sampai sekarang</button>':'<button class="bk" data-act="tab" data-v="trip">'+ico('clock',18)+'Catat perjalanan</button>')+'</div>'
+  +(L.length?'<div class="hr hsec"><span>Perjalanan terakhir</span><a class="mut" data-act="tab" data-v="hist" role="button">Lihat semua</a></div><div class="hg">'+L.slice(0,2).map(card).join('')+'</div>':'')
+  +'<div class="hr hsec"><span>Ringkasan</span><span class="mut">BBM dan resume</span></div><div class="hg">'
+  +'<div class="hc" data-act="tab" data-v="bbm" role="button"><div class="hr"><span class="hi">'+ico('fuel',20)+'</span><span class="mut">BBM</span></div><div class="hv">'+(st.kl?n1(st.kl)+' <small>km/L</small>':'-')+'</div><div class="mut">'+(st.pk?'Rp '+nf(Math.round(st.pk))+' per km':'Isi BBM dulu')+'</div></div>'
+  +'<div class="hc gn2" data-act="tab" data-v="res" role="button"><div class="hr"><span class="hi w">'+ico('share',20)+'</span><span class="mut">Resume</span></div><div class="hv" style="font-size:16px">Bagikan rekap</div><div class="mut">Salin atau WhatsApp</div></div></div>';
+}
 function render(){
-  $('#v').innerHTML=tab==='trip'?vTrip():tab==='bbm'?vBBM():tab==='hist'?vHist():tab==='res'?vRes():vSet();
+  $('#v').innerHTML=tab==='home'?vHome():tab==='trip'?vTrip():tab==='bbm'?vBBM():tab==='hist'?vHist():tab==='res'?vRes():vSet();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
 }
 
@@ -427,7 +473,8 @@ function dlCsv(kind){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
-  if(a==='tab'){tab=v;confirmDel=null;wipeAsk=false;pe=false;if(v!=='bbm'){val={b:'',k:'',p:''};act='b'}render()}
+  if(a==='homecat'){f.cat=v;tab='trip';confirmDel=null;render()}
+  else if(a==='tab'){tab=v;confirmDel=null;wipeAsk=false;pe=false;if(v!=='bbm'){val={b:'',k:'',p:''};act='b'}render()}
   else if(a==='cat'){f.cat=v;render()}
   else if(a==='veh'){f.veh=v;render()}
   else if(a==='now'){f[f.which]=hm();render()}
